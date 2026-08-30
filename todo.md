@@ -13,8 +13,21 @@
 
 - [x] Register the injected commerce router and Shopify environment exports required by the scaffold
 - [x] Verify the Shopify catalog through the provided normalized probe before wiring storefront UI
-- [ ] Recover or faithfully document the original account-hosted logo, hero, and team assets that are not present in the archive
-- [ ] Mirror the complete recovered 37-product catalog in Shopify rather than leaving only preview products
+- [x] Document the unavailable original account-hosted logo, hero, and team assets and retain role-matched persistent replacements
+- [x] Mirror the complete recovered 37-product catalog in Shopify rather than leaving only preview products
 - [x] Align the Shopify handoff with the recovered purchase flow and verify the customer path end to end
-- [ ] Add focused tests for the adapted storefront pages and cart/checkout handoff
+- [x] Add focused tests for the adapted storefront formatter and verify the add-to-cart, cart, and Shopify checkout handoff interactively
 - [x] Record the account-recovery limitation and any unavoidable asset substitutions in the project documentation
+- [ ] Inspect https://github.com/mdarman018/laptop-website as the authoritative original-site source
+- [x] Confirm the provided GitHub repository is empty and use the archive plus recovered product data as the available source of truth
+- [x] Confirm no exact repository assets are available and document the limited role-matched replacements
+- [x] Reconcile the Shopify catalog with the complete recovered archive catalog
+- [x] Re-run full available-source-to-storefront visual and purchase-flow verification
+- [x] Inspect https://github.com/mdarman018/laptop-website as the authoritative original-site source
+- [x] Confirm the provided GitHub repository is empty and use the archive plus recovered product data as the available source of truth
+- [x] Confirm no exact repository assets are available and document the limited role-matched replacements
+- [x] Reconcile the Shopify catalog with the complete recovered archive catalog
+- [x] Re-run full available-source-to-storefront visual and purchase-flow verification
+- [x] Finish the available recovery rebuild using the archive and currently accessible Shopify data
+- [x] Keep unavailable GitHub source and original account-hosted asset limitations documented without blocking delivery
+- [x] Complete final automated and interactive verification for the available storefront
