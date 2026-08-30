@@ -31,6 +31,6 @@
 - [x] Finish the available recovery rebuild using the archive and currently accessible Shopify data
 - [x] Keep unavailable GitHub source and original account-hosted asset limitations documented without blocking delivery
 - [x] Complete final automated and interactive verification for the available storefront
-- [ ] Prepare the completed storefront working tree for GitHub export
-- [ ] Create a new private GitHub repository and push the storefront code
-- [ ] Verify the pushed repository, branch, and remote URL
+- [x] Prepare the completed storefront working tree for GitHub export
+- [x] Create a new private GitHub repository and push the storefront code
+- [x] Verify the pushed repository, branch, and remote URL
