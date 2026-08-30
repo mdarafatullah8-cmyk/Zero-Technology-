@@ -9,7 +9,7 @@
 - [x] Implement product browsing, product details, variant selection, cart, and Shopify checkout flows present in the reference
 - [x] Add or update Vitest coverage for storefront behavior and integration helpers
 - [x] Run typecheck, tests, and visual verification at desktop and mobile breakpoints
-- [ ] Save the final checkpoint after all items are complete
+- [x] Save the final checkpoint after all items are complete
 
 - [x] Register the injected commerce router and Shopify environment exports required by the scaffold
 - [x] Verify the Shopify catalog through the provided normalized probe before wiring storefront UI
@@ -18,7 +18,7 @@
 - [x] Align the Shopify handoff with the recovered purchase flow and verify the customer path end to end
 - [x] Add focused tests for the adapted storefront formatter and verify the add-to-cart, cart, and Shopify checkout handoff interactively
 - [x] Record the account-recovery limitation and any unavoidable asset substitutions in the project documentation
-- [ ] Inspect https://github.com/mdarman018/laptop-website as the authoritative original-site source
+- [x] Inspect https://github.com/mdarman018/laptop-website as the authoritative original-site source; repository is empty, so archive remains the available source
 - [x] Confirm the provided GitHub repository is empty and use the archive plus recovered product data as the available source of truth
 - [x] Confirm no exact repository assets are available and document the limited role-matched replacements
 - [x] Reconcile the Shopify catalog with the complete recovered archive catalog
