@@ -1,5 +1,4 @@
-import { trpc } from "@/lib/trpc";
-import type { Cart } from "@shared/commerce/types";
+import type { Cart, CartItem, Image, Product } from "@shared/commerce/types";
 import {
   createContext,
   ReactNode,
@@ -9,18 +8,19 @@ import {
   useMemo,
   useState,
 } from "react";
+import { trpc } from "@/lib/trpc";
 
-/**
- * Storefront cart context.
- *
- * - Talks ONLY to backend-agnostic `commerce.*` tRPC procedures.
- * - Persists the cart id in localStorage and rehydrates on mount.
- * - Exposes a tiny imperative surface to UI: addItem, updateQuantity,
- *   removeItem, openCart, proceedToCheckout. Everything is typed against
- *   `shared/commerce/types` — the Shopify backend is invisible.
- */
+type CommerceMode = "shopify" | "personal";
+type PersonalCartItemInput = Pick<Product, "handle" | "title" | "images"> & {
+  variantId: string;
+  variantTitle?: string;
+  unitPrice: CartItem["unitPrice"];
+};
+
+type StoredPersonalItem = CartItem;
 
 const CART_STORAGE_KEY = "commerce:cart-id";
+const PERSONAL_CART_STORAGE_KEY = "commerce:personal-cart";
 
 function readStoredCartId(): string | null {
   if (typeof window === "undefined") return null;
@@ -33,14 +33,44 @@ function writeStoredCartId(value: string | null) {
   else window.localStorage.removeItem(CART_STORAGE_KEY);
 }
 
+function readPersonalItems(): StoredPersonalItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const value = JSON.parse(window.localStorage.getItem(PERSONAL_CART_STORAGE_KEY) ?? "[]");
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePersonalItems(items: StoredPersonalItem[]) {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(PERSONAL_CART_STORAGE_KEY, JSON.stringify(items));
+}
+
+function personalCart(items: StoredPersonalItem[]): Cart {
+  const currencyCode = items[0]?.unitPrice.currencyCode ?? "PLN";
+  const amount = items.reduce((sum, item) => sum + Number(item.lineTotal.amount), 0).toFixed(2);
+  const total = { amount, currencyCode };
+  return {
+    id: "personal-cart",
+    checkoutUrl: "",
+    items,
+    itemCount: items.reduce((sum, item) => sum + item.quantity, 0),
+    subtotal: total,
+    total,
+  };
+}
+
 type CartContextValue = {
+  mode: CommerceMode;
   cart: Cart | null;
   isOpen: boolean;
   loading: boolean;
   itemCount: number;
   openCart: () => void;
   closeCart: () => void;
-  addItem: (variantId: string, quantity?: number) => Promise<void>;
+  addItem: (variantId: string, quantity?: number, personalItem?: PersonalCartItemInput) => Promise<void>;
   updateQuantity: (lineId: string, quantity: number) => Promise<void>;
   removeItem: (lineId: string) => Promise<void>;
   clearCart: () => void;
@@ -54,11 +84,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Cart | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-
+  const [personalItems, setPersonalItems] = useState<StoredPersonalItem[]>(() => readPersonalItems());
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  const mode: CommerceMode = settings?.commerceMode ?? "shopify";
   const utils = trpc.useUtils();
 
-  // Re-hydrate cart on mount or whenever cartId changes.
   useEffect(() => {
+    if (mode === "personal") {
+      setCart(personalCart(personalItems));
+      return;
+    }
     if (!cartId) {
       setCart(null);
       return;
@@ -67,11 +102,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     utils.commerce.cart.get
       .fetch({ cartId })
-      .then(c => {
+      .then(currentCart => {
         if (cancelled) return;
-        if (c) setCart(c);
+        if (currentCart) setCart(currentCart);
         else {
-          // Stored cart id no longer valid — drop it.
           writeStoredCartId(null);
           setCartId(null);
         }
@@ -87,29 +121,62 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [cartId, utils.commerce.cart.get]);
+  }, [cartId, mode, personalItems, utils.commerce.cart.get]);
 
   const itemCount = cart?.itemCount ?? 0;
-
   const openCart = useCallback(() => setIsOpen(true), []);
   const closeCart = useCallback(() => setIsOpen(false), []);
 
   const addItem = useCallback(
-    async (variantId: string, quantity: number = 1) => {
+    async (variantId: string, quantity: number = 1, personalItem?: PersonalCartItemInput) => {
       setLoading(true);
       try {
+        if (mode === "personal") {
+          if (!personalItem) throw new Error("Personal products must include product details.");
+          const existing = personalItems.find(item => item.variantId === variantId);
+          const nextItems = existing
+            ? personalItems.map(item => {
+                if (item.variantId !== variantId) return item;
+                const nextQuantity = item.quantity + quantity;
+                return {
+                  ...item,
+                  quantity: nextQuantity,
+                  lineTotal: {
+                    ...item.unitPrice,
+                    amount: (Number(item.unitPrice.amount) * nextQuantity).toFixed(2),
+                  },
+                };
+              })
+            : [
+                ...personalItems,
+                {
+                  lineId: `personal-line-${variantId}`,
+                  variantId,
+                  productHandle: personalItem.handle,
+                  productTitle: personalItem.title,
+                  variantTitle: personalItem.variantTitle ?? "Default Title",
+                  image: personalItem.images[0] ?? null,
+                  unitPrice: personalItem.unitPrice,
+                  quantity,
+                  lineTotal: {
+                    ...personalItem.unitPrice,
+                    amount: (Number(personalItem.unitPrice.amount) * quantity).toFixed(2),
+                  },
+                },
+              ];
+          setPersonalItems(nextItems);
+          writePersonalItems(nextItems);
+          setCart(personalCart(nextItems));
+          setIsOpen(true);
+          return;
+        }
         if (!cartId || !cart) {
-          const created = await utils.client.commerce.cart.create.mutate({
-            lines: [{ variantId, quantity }],
-          });
+          const created = await utils.client.commerce.cart.create.mutate({ lines: [{ variantId, quantity }] });
           setCart(created);
           setCartId(created.id);
           writeStoredCartId(created.id);
         } else {
-          const updated = await utils.client.commerce.cart.addLines.mutate({
-            cartId,
-            lines: [{ variantId, quantity }],
-          });
+          const updated = await utils.client.commerce.cart.addLines.mutate({ cartId, lines: [{ variantId, quantity }] });
           setCart(updated);
         }
         setIsOpen(true);
@@ -117,57 +184,84 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setLoading(false);
       }
     },
-    [cart, cartId, utils.client]
+    [cart, cartId, mode, personalItems, utils.client]
   );
 
   const updateQuantity = useCallback(
     async (lineId: string, quantity: number) => {
+      if (mode === "personal") {
+        const nextItems = personalItems
+          .map(item => {
+            if (item.lineId !== lineId) return item;
+            const nextQuantity = Math.max(0, quantity);
+            return {
+              ...item,
+              quantity: nextQuantity,
+              lineTotal: { ...item.unitPrice, amount: (Number(item.unitPrice.amount) * nextQuantity).toFixed(2) },
+            };
+          })
+          .filter(item => item.quantity > 0);
+        setPersonalItems(nextItems);
+        writePersonalItems(nextItems);
+        setCart(personalCart(nextItems));
+        return;
+      }
       if (!cartId) return;
       setLoading(true);
       try {
-        const updated = await utils.client.commerce.cart.updateLines.mutate({
-          cartId,
-          lines: [{ lineId, quantity }],
-        });
+        const updated = await utils.client.commerce.cart.updateLines.mutate({ cartId, lines: [{ lineId, quantity }] });
         if (updated) setCart(updated);
       } finally {
         setLoading(false);
       }
     },
-    [cartId, utils.client]
+    [cartId, mode, personalItems, utils.client]
   );
 
   const removeItem = useCallback(
     async (lineId: string) => {
+      if (mode === "personal") {
+        const nextItems = personalItems.filter(item => item.lineId !== lineId);
+        setPersonalItems(nextItems);
+        writePersonalItems(nextItems);
+        setCart(personalCart(nextItems));
+        return;
+      }
       if (!cartId) return;
       setLoading(true);
       try {
-        const updated = await utils.client.commerce.cart.removeLines.mutate({
-          cartId,
-          lineIds: [lineId],
-        });
+        const updated = await utils.client.commerce.cart.removeLines.mutate({ cartId, lineIds: [lineId] });
         setCart(updated);
       } finally {
         setLoading(false);
       }
     },
-    [cartId, utils.client]
+    [cartId, mode, personalItems, utils.client]
   );
 
   const clearCart = useCallback(() => {
+    if (mode === "personal") {
+      setPersonalItems([]);
+      writePersonalItems([]);
+      setCart(null);
+      return;
+    }
     writeStoredCartId(null);
     setCartId(null);
     setCart(null);
-  }, []);
+  }, [mode]);
 
   const proceedToCheckout = useCallback(() => {
-    if (!cart?.checkoutUrl) return;
-    // checkoutUrl already has channel=online_store appended server-side.
-    window.open(cart.checkoutUrl, "_blank", "noopener,noreferrer");
-  }, [cart]);
+    if (mode === "personal") {
+      window.location.assign("/checkout");
+      return;
+    }
+    if (cart?.checkoutUrl) window.open(cart.checkoutUrl, "_blank", "noopener,noreferrer");
+  }, [cart, mode]);
 
   const value = useMemo<CartContextValue>(
     () => ({
+      mode,
       cart,
       isOpen,
       loading,
@@ -180,19 +274,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clearCart,
       proceedToCheckout,
     }),
-    [
-      cart,
-      isOpen,
-      loading,
-      itemCount,
-      openCart,
-      closeCart,
-      addItem,
-      updateQuantity,
-      removeItem,
-      clearCart,
-      proceedToCheckout,
-    ]
+    [mode, cart, isOpen, loading, itemCount, openCart, closeCart, addItem, updateQuantity, removeItem, clearCart, proceedToCheckout]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

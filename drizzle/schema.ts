@@ -25,4 +25,63 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+export const personalCategories = mysqlTable("personal_categories", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 120 }).notNull().unique(),
+  slug: varchar("slug", { length: 160 }).notNull().unique(),
+  description: text("description"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PersonalCategory = typeof personalCategories.$inferSelect;
+export type InsertPersonalCategory = typeof personalCategories.$inferInsert;
+
+export const personalProducts = mysqlTable("personal_products", {
+  id: int("id").autoincrement().primaryKey(),
+  title: varchar("title", { length: 255 }).notNull(),
+  handle: varchar("handle", { length: 180 }).notNull().unique(),
+  description: text("description"),
+  priceCents: int("priceCents").default(0).notNull(),
+  currency: varchar("currency", { length: 3 }).default("PLN").notNull(),
+  imageUrl: text("imageUrl"),
+  categoryId: int("categoryId"),
+  inventory: int("inventory").default(0).notNull(),
+  available: int("available").default(1).notNull(),
+  warranty: varchar("warranty", { length: 120 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PersonalProduct = typeof personalProducts.$inferSelect;
+export type InsertPersonalProduct = typeof personalProducts.$inferInsert;
+
+export const storeSettings = mysqlTable("store_settings", {
+  id: int("id").primaryKey().default(1),
+  commerceMode: mysqlEnum("commerceMode", ["shopify", "personal"]).default("shopify").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type StoreSettings = typeof storeSettings.$inferSelect;
+export type InsertStoreSettings = typeof storeSettings.$inferInsert;
+
+export const personalOrders = mysqlTable("personal_orders", {
+  id: int("id").autoincrement().primaryKey(),
+  orderNumber: varchar("orderNumber", { length: 32 }).notNull().unique(),
+  customerName: varchar("customerName", { length: 180 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull(),
+  phone: varchar("phone", { length: 40 }).notNull(),
+  address: text("address").notNull(),
+  city: varchar("city", { length: 120 }).notNull(),
+  zipCode: varchar("zipCode", { length: 30 }).notNull(),
+  paymentMethod: varchar("paymentMethod", { length: 40 }).notNull(),
+  itemsJson: text("itemsJson").notNull(),
+  totalCents: int("totalCents").notNull(),
+  currency: varchar("currency", { length: 3 }).notNull(),
+  status: mysqlEnum("status", ["new", "processing", "completed", "cancelled"]).default("new").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type PersonalOrder = typeof personalOrders.$inferSelect;
+export type InsertPersonalOrder = typeof personalOrders.$inferInsert;

@@ -1,6 +1,14 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import {
+  InsertPersonalCategory,
+  InsertPersonalProduct,
+  InsertUser,
+  personalCategories,
+  personalProducts,
+  storeSettings,
+  users,
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +97,75 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function listPersonalCategories() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(personalCategories).orderBy(personalCategories.name);
+}
+
+export async function createPersonalCategory(input: InsertPersonalCategory) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(personalCategories).values(input);
+}
+
+export async function updatePersonalCategory(id: number, input: Partial<InsertPersonalCategory>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(personalCategories).set(input).where(eq(personalCategories.id, id));
+}
+
+export async function deletePersonalCategory(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.delete(personalCategories).where(eq(personalCategories.id, id));
+}
+
+export async function listPersonalProducts(categoryId?: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const query = db.select().from(personalProducts);
+  if (categoryId) {
+    return query.where(eq(personalProducts.categoryId, categoryId)).orderBy(desc(personalProducts.updatedAt));
+  }
+  return query.orderBy(desc(personalProducts.updatedAt));
+}
+
+export async function getPersonalProductByHandle(handle: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalProducts).where(eq(personalProducts.handle, handle)).limit(1);
+  return result[0];
+}
+
+export async function createPersonalProduct(input: InsertPersonalProduct) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(personalProducts).values(input);
+}
+
+export async function updatePersonalProduct(id: number, input: Partial<InsertPersonalProduct>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(personalProducts).set(input).where(eq(personalProducts.id, id));
+}
+
+export async function deletePersonalProduct(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.delete(personalProducts).where(eq(personalProducts.id, id));
+}
+
+export async function getStoreSettings() {
+  const db = await getDb();
+  if (!db) return { id: 1, commerceMode: "shopify" as const, updatedAt: new Date() };
+  const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
+  return result[0] ?? { id: 1, commerceMode: "shopify" as const, updatedAt: new Date() };
+}
+
+export async function setStoreCommerceMode(commerceMode: "shopify" | "personal") {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(storeSettings).values({ id: 1, commerceMode }).onDuplicateKeyUpdate({ set: { commerceMode } });
+}
+

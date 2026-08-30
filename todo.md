@@ -34,3 +34,14 @@
 - [x] Prepare the completed storefront working tree for GitHub export
 - [x] Create a new private GitHub repository and push the storefront code
 - [x] Verify the pushed repository, branch, and remote URL
+- [ ] Make Shopify Admin credentials optional and define local catalog as the default management source
+- [ ] Add local product and category tables with owner-only CRUD procedures
+- [ ] Build a protected owner dashboard for products, categories, inventory, visibility, and settings
+- [ ] Fix all public navigation, product, cart, and checkout click paths and add mobile-friendly controls
+- [ ] Add tests for owner authorization, catalog CRUD, and storefront mode behavior
+- [ ] Push the Shopify-optional admin build to GitHub
+- [ ] Preserve the existing Shopify Storefront API, catalog, cart, and checkout procedures unchanged
+- [ ] Add a separate personal catalog and category data source for dashboard management
+- [ ] Add an owner-controlled selector for Shopify mode versus personal mode
+- [ ] Ensure admin CRUD in personal mode cannot delete or mutate Shopify data
+- [ ] Test and document both modes and push the separated build to GitHub
