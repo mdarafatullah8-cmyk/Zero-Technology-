@@ -34,14 +34,21 @@
 - [x] Prepare the completed storefront working tree for GitHub export
 - [x] Create a new private GitHub repository and push the storefront code
 - [x] Verify the pushed repository, branch, and remote URL
-- [ ] Make Shopify Admin credentials optional and define local catalog as the default management source
-- [ ] Add local product and category tables with owner-only CRUD procedures
-- [ ] Build a protected owner dashboard for products, categories, inventory, visibility, and settings
-- [ ] Fix all public navigation, product, cart, and checkout click paths and add mobile-friendly controls
-- [ ] Add tests for owner authorization, catalog CRUD, and storefront mode behavior
-- [ ] Push the Shopify-optional admin build to GitHub
-- [ ] Preserve the existing Shopify Storefront API, catalog, cart, and checkout procedures unchanged
-- [ ] Add a separate personal catalog and category data source for dashboard management
-- [ ] Add an owner-controlled selector for Shopify mode versus personal mode
-- [ ] Ensure admin CRUD in personal mode cannot delete or mutate Shopify data
-- [ ] Test and document both modes and push the separated build to GitHub
+- [x] Make Shopify Admin credentials optional and define local catalog as the default management source
+- [x] Add local product and category tables with owner-only CRUD procedures
+- [x] Build a protected owner dashboard for products, categories, inventory, visibility, and settings
+- [x] Fix all public navigation, product, cart, and checkout click paths and add mobile-friendly controls
+- [x] Add tests for owner authorization, catalog adapter, and storefront mode behavior
+- [x] Push the Shopify-optional admin build to GitHub
+- [x] Preserve the existing Shopify Storefront API, catalog, cart, and checkout procedures unchanged
+- [x] Add a separate personal catalog and category data source for dashboard management
+- [x] Add an owner-controlled selector for Shopify mode versus personal mode
+- [x] Ensure admin CRUD in personal mode cannot delete or mutate Shopify data
+- [x] Test and document both modes and push the separated build to GitHub
+- [x] Finish and verify current dual-source storefront/admin implementation before starting any later work
+- [x] Confirm current final code is both checkpointed and synchronized to GitHub before resuming prior requirements
+- [x] Resume remaining prior requirements only after the current work is complete
+- [x] Add automated coverage for Shopify-versus-personal storefront mode behavior and checkout branching
+- [ ] Verify as an authenticated owner that the admin mode selector changes the public storefront source without touching Shopify
+- [ ] Exercise personal mode end to end: create/edit category and product, add to cart, place an order, and update order status
+- [ ] Save a fresh checkpoint after the latest dual-source/admin changes and re-confirm the checkpointed state matches GitHub main
