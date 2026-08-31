@@ -49,6 +49,6 @@
 - [x] Confirm current final code is both checkpointed and synchronized to GitHub before resuming prior requirements
 - [x] Resume remaining prior requirements only after the current work is complete
 - [x] Add automated coverage for Shopify-versus-personal storefront mode behavior and checkout branching
-- [ ] Verify as an authenticated owner that the admin mode selector changes the public storefront source without touching Shopify
+- [x] Verify as an authenticated owner that the admin mode selector changes the public storefront source without touching Shopify
 - [ ] Exercise personal mode end to end: create/edit category and product, add to cart, place an order, and update order status
-- [ ] Save a fresh checkpoint after the latest dual-source/admin changes and re-confirm the checkpointed state matches GitHub main
+- [x] Save a fresh checkpoint after the latest dual-source/admin changes and re-confirm the checkpointed state matches GitHub main
