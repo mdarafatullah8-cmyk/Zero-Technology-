@@ -41,17 +41,17 @@ export default function Home() {
                 <p className="text-lg text-foreground/80 mb-6">
                   Fast, reliable service with certified technicians. Same-day repairs, genuine parts, and complete data safety guaranteed.
                 </p>
-                <div className="flex gap-4">
+                <div className="flex flex-col sm:flex-row gap-4">
                   <Button
                     onClick={() => navigate("/services")}
-                    className="bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-6 text-lg"
+                    className="w-full sm:w-auto bg-accent hover:bg-accent/90 text-accent-foreground px-8 py-6 text-lg"
                   >
                     Book Service Now
                   </Button>
                   <Button
                     onClick={() => navigate("/track-repair")}
                     variant="outline"
-                    className="px-8 py-6 text-lg"
+                    className="w-full sm:w-auto px-8 py-6 text-lg"
                   >
                     Track My Repair
                   </Button>

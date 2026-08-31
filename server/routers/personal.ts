@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   createPersonalCategory,
   createPersonalProduct,
+  createPersonalOrder,
   deletePersonalCategory,
   deletePersonalProduct,
   getPersonalProductByHandle,
@@ -11,6 +12,8 @@ import {
   setStoreCommerceMode,
   updatePersonalCategory,
   updatePersonalProduct,
+  listPersonalOrders,
+  updatePersonalOrderStatus,
 } from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 
@@ -31,6 +34,27 @@ const productInput = z.object({
   inventory: z.number().int().min(0).max(1_000_000),
   available: z.boolean(),
   warranty: z.string().trim().max(120).optional(),
+});
+
+const orderItemSchema = z.object({
+  productTitle: z.string().min(1).max(255),
+  variantTitle: z.string().max(255),
+  quantity: z.number().int().min(1).max(99),
+  unitPrice: z.object({ amount: z.string(), currencyCode: z.string().length(3) }),
+  lineTotal: z.object({ amount: z.string(), currencyCode: z.string().length(3) }),
+});
+
+const personalOrderInput = z.object({
+  customerName: z.string().trim().min(1).max(180),
+  email: z.string().email().max(320),
+  phone: z.string().trim().min(3).max(40),
+  address: z.string().trim().min(1).max(2000),
+  city: z.string().trim().min(1).max(120),
+  zipCode: z.string().trim().min(1).max(30),
+  paymentMethod: z.enum(["bkash", "nagad", "rocket", "cod"]),
+  items: z.array(orderItemSchema).min(1).max(50),
+  totalCents: z.number().int().positive(),
+  currency: z.string().length(3),
 });
 
 const categoryPatch = categoryInput.partial();
@@ -76,6 +100,27 @@ export const personalRouter = router({
     remove: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
       .mutation(({ input }) => deletePersonalCategory(input.id)),
+  }),
+  orders: router({
+    create: publicProcedure.input(personalOrderInput).mutation(({ input }) =>
+      createPersonalOrder({
+        customerName: input.customerName,
+        email: input.email,
+        phone: input.phone,
+        address: input.address,
+        city: input.city,
+        zipCode: input.zipCode,
+        paymentMethod: input.paymentMethod,
+        itemsJson: JSON.stringify(input.items),
+        totalCents: input.totalCents,
+        currency: input.currency,
+        status: "new",
+      })
+    ),
+    list: adminProcedure.query(() => listPersonalOrders()),
+    updateStatus: adminProcedure
+      .input(z.object({ id: z.number().int().positive(), status: z.enum(["new", "processing", "completed", "cancelled"]) }))
+      .mutation(({ input }) => updatePersonalOrderStatus(input.id, input.status)),
   }),
   products: router({
     list: publicProcedure

@@ -6,6 +6,8 @@ import {
   InsertUser,
   personalCategories,
   personalProducts,
+  personalOrders,
+  InsertPersonalOrder,
   storeSettings,
   users,
 } from "../drizzle/schema";
@@ -167,5 +169,25 @@ export async function setStoreCommerceMode(commerceMode: "shopify" | "personal")
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   await db.insert(storeSettings).values({ id: 1, commerceMode }).onDuplicateKeyUpdate({ set: { commerceMode } });
+}
+
+export async function createPersonalOrder(input: Omit<InsertPersonalOrder, "orderNumber">) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}`;
+  await db.insert(personalOrders).values({ ...input, orderNumber });
+  return orderNumber;
+}
+
+export async function listPersonalOrders() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(personalOrders).orderBy(desc(personalOrders.createdAt));
+}
+
+export async function updatePersonalOrderStatus(id: number, status: "new" | "processing" | "completed" | "cancelled") {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(personalOrders).set({ status }).where(eq(personalOrders.id, id));
 }
 

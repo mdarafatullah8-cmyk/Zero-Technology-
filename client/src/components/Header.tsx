@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { startLogin } from "@/const";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ShoppingCart, User, Search } from "lucide-react";
+import { Menu, X, ShoppingCart, User, Search, Store } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 
 export default function Header() {
@@ -9,6 +11,7 @@ export default function Header() {
   const [language, setLanguage] = useState<"en" | "bn">("en");
   const [, navigate] = useLocation();
   const { itemCount } = useCart();
+  const { user } = useAuth();
 
   const navItems = [
     { label: language === "en" ? "Home" : "হোম", href: "/" },
@@ -66,9 +69,11 @@ export default function Header() {
             </button>
 
             {/* User Profile */}
-            <button className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-muted hover:bg-muted/80 transition-colors">
+            <button onClick={() => user?.role === "admin" ? navigate("/admin") : startLogin()} aria-label={user?.role === "admin" ? "Open owner dashboard" : "Sign in"} className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-muted hover:bg-muted/80 transition-colors">
               <User size={18} className="text-foreground" />
             </button>
+
+            {user?.role === "admin" && <button onClick={() => navigate("/admin")} aria-label="Open owner dashboard" className="hidden lg:flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors"><Store size={18} /></button>}
 
             {/* Cart */}
             <button onClick={() => navigate("/cart")} className="relative flex items-center justify-center w-10 h-10 rounded-full bg-muted hover:bg-muted/80 transition-colors">
