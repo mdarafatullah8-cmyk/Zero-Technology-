@@ -62,7 +62,7 @@
 - [x] Clearly label every video media item with a visible video/play icon in the admin gallery and public product gallery
 - [x] Add a real rich-text description editor and safely render formatted personal product descriptions
 - [x] Add customer-facing selection for stored personal product variants and wire the selected variant into cart actions
-- [ ] Save a checkpoint and push the completed catalog feature update to the private GitHub repository, then verify the remote
+- [x] Save a checkpoint and push the completed catalog feature update to the private GitHub repository, then verify the remote
 - [x] Add a focused test for personal variant switching, selected price, and selected cart variant ID
 - [x] Add a focused assertion that ProductDetail cart metadata uses the selected personal variant ID
 - [x] Replace ad-hoc rich-text filtering with robust allowlist sanitization and test unsafe HTML payloads
