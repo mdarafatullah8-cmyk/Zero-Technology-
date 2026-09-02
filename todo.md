@@ -52,3 +52,18 @@
 - [x] Verify as an authenticated owner that the admin mode selector changes the public storefront source without touching Shopify
 - [ ] Exercise personal mode end to end: create/edit category and product, add to cart, place an order, and update order status
 - [x] Save a fresh checkpoint after the latest dual-source/admin changes and re-confirm the checkpointed state matches GitHub main
+- [x] Add Amazon-style product fields: brand, SKU, discount, rich description, specifications, and structured categories
+- [x] Add multi-level category and sub-category management for the personal catalog
+- [x] Add dynamic product variants and attributes for color, storage, RAM, and warranty options
+- [x] Add multi-image media upload with featured-image selection and persistent gallery storage
+- [x] Add frontend category navigation and sidebar filters for price, brand, rating, and specifications
+- [x] Preserve existing Shopify, cart, checkout, and unrelated storefront behavior while adding only these catalog features
+- [x] Add focused tests, run validation, save a checkpoint, and push this feature update to GitHub
+- [x] Clearly label every video media item with a visible video/play icon in the admin gallery and public product gallery
+- [x] Add a real rich-text description editor and safely render formatted personal product descriptions
+- [x] Add customer-facing selection for stored personal product variants and wire the selected variant into cart actions
+- [ ] Save a checkpoint and push the completed catalog feature update to the private GitHub repository, then verify the remote
+- [x] Add a focused test for personal variant switching, selected price, and selected cart variant ID
+- [x] Add a focused assertion that ProductDetail cart metadata uses the selected personal variant ID
+- [x] Replace ad-hoc rich-text filtering with robust allowlist sanitization and test unsafe HTML payloads
+- [x] Move product variant hooks above conditional returns, reset selected variant on product changes, and test the selection flow

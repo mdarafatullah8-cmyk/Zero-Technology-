@@ -16,24 +16,50 @@ import {
   updatePersonalOrderStatus,
 } from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
+import { storagePut } from "../storage";
+
+const mediaSchema = z.object({
+  type: z.enum(["image", "video"]),
+  url: z.string().trim().min(1).max(2000),
+  key: z.string().trim().max(500).optional(),
+  alt: z.string().trim().max(255).optional(),
+});
 
 const categoryInput = z.object({
   name: z.string().trim().min(1).max(120),
   slug: z.string().trim().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description: z.string().trim().max(1000).optional(),
+  parentId: z.number().int().positive().nullable().optional(),
+});
+
+const specificationSchema = z.object({ label: z.string().trim().min(1).max(120), value: z.string().trim().max(500) });
+const variantSchema = z.object({
+  sku: z.string().trim().max(120).optional(),
+  title: z.string().trim().min(1).max(255),
+  attributes: z.record(z.string(), z.string().trim().max(120)),
+  priceCents: z.number().int().min(0).max(100_000_000),
+  inventory: z.number().int().min(0).max(1_000_000),
+  imageUrl: z.string().trim().max(2000).optional(),
 });
 
 const productInput = z.object({
   title: z.string().trim().min(1).max(255),
   handle: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-  description: z.string().trim().max(5000).optional(),
+  description: z.string().trim().max(10000).optional(),
+  brand: z.string().trim().max(120).optional(),
+  sku: z.string().trim().max(120).optional(),
   priceCents: z.number().int().min(0).max(100_000_000),
+  discountCents: z.number().int().min(0).max(100_000_000).default(0),
   currency: z.string().trim().length(3).transform(value => value.toUpperCase()),
-  imageUrl: z.string().trim().url().optional().or(z.literal("")),
+  imageUrl: z.string().trim().max(2000).optional().or(z.literal("")),
+  gallery: z.array(mediaSchema).max(50).optional().default([]),
   categoryId: z.number().int().positive().nullable().optional(),
   inventory: z.number().int().min(0).max(1_000_000),
   available: z.boolean(),
   warranty: z.string().trim().max(120).optional(),
+  specifications: z.array(specificationSchema).max(100).optional().default([]),
+  variants: z.array(variantSchema).max(100).optional().default([]),
+  ratingBps: z.number().int().min(0).max(500).default(0),
 });
 
 const orderItemSchema = z.object({
@@ -64,19 +90,30 @@ type ProductInput = z.infer<typeof productInput>;
 type ProductPatch = z.infer<typeof productPatch>;
 
 function normalizeProduct(input: ProductInput) {
+  const { gallery, specifications, variants, available, imageUrl, description, warranty, brand, sku, ...rest } = input;
   return {
-    ...input,
-    available: input.available ? 1 : 0,
-    imageUrl: input.imageUrl || null,
-    description: input.description || null,
-    warranty: input.warranty || null,
+    ...rest,
+    brand: brand || null,
+    sku: sku || null,
+    galleryJson: JSON.stringify(gallery ?? []),
+    specificationsJson: JSON.stringify(specifications ?? []),
+    variantsJson: JSON.stringify(variants ?? []),
+    available: available ? 1 : 0,
+    imageUrl: imageUrl || null,
+    description: description || null,
+    warranty: warranty || null,
   };
 }
 
 function normalizeProductPatch(input: ProductPatch) {
-  const { available, imageUrl, description, warranty, ...rest } = input;
+  const { gallery, specifications, variants, available, imageUrl, description, warranty, brand, sku, ...rest } = input;
   return {
     ...rest,
+    ...(brand === undefined ? {} : { brand: brand || null }),
+    ...(sku === undefined ? {} : { sku: sku || null }),
+    ...(gallery === undefined ? {} : { galleryJson: JSON.stringify(gallery) }),
+    ...(specifications === undefined ? {} : { specificationsJson: JSON.stringify(specifications) }),
+    ...(variants === undefined ? {} : { variantsJson: JSON.stringify(variants) }),
     ...(available === undefined ? {} : { available: available ? 1 : 0 }),
     ...(imageUrl === undefined ? {} : { imageUrl: imageUrl || null }),
     ...(description === undefined ? {} : { description: description || null }),
@@ -121,6 +158,18 @@ export const personalRouter = router({
     updateStatus: adminProcedure
       .input(z.object({ id: z.number().int().positive(), status: z.enum(["new", "processing", "completed", "cancelled"]) }))
       .mutation(({ input }) => updatePersonalOrderStatus(input.id, input.status)),
+  }),
+  media: router({
+    upload: adminProcedure.input(z.object({
+      fileName: z.string().trim().min(1).max(180),
+      contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"]),
+      dataBase64: z.string().min(100).max(30_000_000),
+    })).mutation(async ({ input, ctx }) => {
+      const safeName = input.fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const data = Buffer.from(input.dataBase64, "base64");
+      const uploaded = await storagePut(`personal-catalog/${ctx.user.id}/${Date.now()}-${safeName}`, data, input.contentType);
+      return { ...uploaded, type: input.contentType.startsWith("video/") ? "video" as const : "image" as const, alt: safeName };
+    }),
   }),
   products: router({
     list: publicProcedure

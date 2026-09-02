@@ -22,6 +22,13 @@
       "when": 1788107784077,
       "tag": "0002_closed_the_hunter",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1788215718386,
+      "tag": "0003_omniscient_stephen_strange",
+      "breakpoints": true
     }
   ]
 }
