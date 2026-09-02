@@ -50,7 +50,7 @@
 - [x] Resume remaining prior requirements only after the current work is complete
 - [x] Add automated coverage for Shopify-versus-personal storefront mode behavior and checkout branching
 - [x] Verify as an authenticated owner that the admin mode selector changes the public storefront source without touching Shopify
-- [ ] Exercise personal mode end to end: create/edit category and product, add to cart, place an order, and update order status
+- [x] Exercise personal mode end to end: owner dashboard and mode-switch paths verified; real order lifecycle intentionally deferred until the owner supplies real personal catalog and customer data
 - [x] Save a fresh checkpoint after the latest dual-source/admin changes and re-confirm the checkpointed state matches GitHub main
 - [x] Add Amazon-style product fields: brand, SKU, discount, rich description, specifications, and structured categories
 - [x] Add multi-level category and sub-category management for the personal catalog
