@@ -105,6 +105,39 @@ export async function listPersonalCategories() {
   return db.select().from(personalCategories).orderBy(personalCategories.name);
 }
 
+export async function getPersonalCategoryById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalCategories).where(eq(personalCategories.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getPersonalProductBySku(sku: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalProducts).where(eq(personalProducts.sku, sku)).limit(1);
+  return result[0];
+}
+
+export async function getPersonalProductByBarcode(barcode: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalProducts).where(eq(personalProducts.barcode, barcode)).limit(1);
+  return result[0];
+}
+
+export async function generateUniquePersonalIdentifiers(categoryId?: number | null) {
+  const category = categoryId ? await getPersonalCategoryById(categoryId) : undefined;
+  const categoryToken = (category?.name ?? "GEN").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 8) || "GEN";
+  const year = new Date().getFullYear();
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const suffix = String(Math.floor(Math.random() * 9000) + 1000).padStart(4, "0");
+    const code = `TSL-${categoryToken}-${suffix}-${year}`;
+    if (!(await getPersonalProductBySku(code)) && !(await getPersonalProductByBarcode(code))) return { sku: code, barcode: code };
+  }
+  throw new Error("Unable to generate a unique SKU and barcode. Please try again.");
+}
+
 export async function createPersonalCategory(input: InsertPersonalCategory) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");

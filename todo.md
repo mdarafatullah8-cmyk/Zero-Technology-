@@ -67,3 +67,18 @@
 - [x] Add a focused assertion that ProductDetail cart metadata uses the selected personal variant ID
 - [x] Replace ad-hoc rich-text filtering with robust allowlist sanitization and test unsafe HTML payloads
 - [x] Move product variant hooks above conditional returns, reset selected variant on product changes, and test the selection flow
+- [x] Add category-aware automatic SKU and barcode generation for new Personal products
+- [x] Make generated SKU and barcode values editable before saving and validate uniqueness
+- [x] Add admin barcode preview, PNG/SVG downloads, and printer-ready PDF/print actions
+- [x] Add focused tests for generation, editing/validation, rendering inputs, and download/print helpers
+- [ ] Run regression validation, save a checkpoint, and push the barcode/SKU feature to GitHub
+- [x] Guarantee auto-generated SKU and barcode uniqueness with server-backed retries before save
+- [x] Route normal auto-filled admin submissions through server-backed unique identifier generation before create
+- [x] Add router conflict tests for duplicate SKU/barcode create and update requests
+- [x] Add direct caller tests for personal.products.create and personal.products.update duplicate conflicts
+- [x] Add focused BarcodeTools tests for rendering inputs and download/print helper behavior
+- [x] Add testable BarcodeTools preview markup and print/download action planning coverage
+- [x] Add direct SVG preview render-path coverage for BarcodeTools and verify the action plan is consumed by the component
+- [x] Wire BarcodeTools downloads and print output through the shared barcode artifact plan and test that consumption
+- [x] Add mounted BarcodeTools action tests for SVG/PNG filenames and printer dimensions sourced from barcodeArtifactPlan
+- [x] Ensure the mounted BarcodeTools action test is discovered and executed by the project’s Vitest pattern

@@ -1,4 +1,4 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
@@ -45,6 +45,7 @@ export const personalProducts = mysqlTable("personal_products", {
   description: text("description"),
   brand: varchar("brand", { length: 120 }),
   sku: varchar("sku", { length: 120 }),
+  barcode: varchar("barcode", { length: 120 }),
   priceCents: int("priceCents").default(0).notNull(),
   discountCents: int("discountCents").default(0).notNull(),
   currency: varchar("currency", { length: 3 }).default("PLN").notNull(),
@@ -59,7 +60,10 @@ export const personalProducts = mysqlTable("personal_products", {
   warranty: varchar("warranty", { length: 120 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-});
+}, table => ({
+  skuUnique: uniqueIndex("personal_products_sku_unique").on(table.sku),
+  barcodeUnique: uniqueIndex("personal_products_barcode_unique").on(table.barcode),
+}));
 
 export type PersonalProduct = typeof personalProducts.$inferSelect;
 export type InsertPersonalProduct = typeof personalProducts.$inferInsert;
