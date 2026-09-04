@@ -71,7 +71,7 @@
 - [x] Make generated SKU and barcode values editable before saving and validate uniqueness
 - [x] Add admin barcode preview, PNG/SVG downloads, and printer-ready PDF/print actions
 - [x] Add focused tests for generation, editing/validation, rendering inputs, and download/print helpers
-- [ ] Run regression validation, save a checkpoint, and push the barcode/SKU feature to GitHub
+- [x] Run regression validation, save a checkpoint, and push the barcode/SKU feature to GitHub
 - [x] Guarantee auto-generated SKU and barcode uniqueness with server-backed retries before save
 - [x] Route normal auto-filled admin submissions through server-backed unique identifier generation before create
 - [x] Add router conflict tests for duplicate SKU/barcode create and update requests
