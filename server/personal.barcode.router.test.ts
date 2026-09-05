@@ -8,6 +8,7 @@ vi.mock("./db", async () => {
     getPersonalProductByBarcode: vi.fn(async (value: string) => value === "DUP-BARCODE" ? { id: 23 } : undefined),
     createPersonalProduct: vi.fn(async () => undefined),
     updatePersonalProduct: vi.fn(async () => undefined),
+    generatePersonalProductCodesForIds: vi.fn(async (ids: number[], overwriteExisting: boolean) => ids.map(id => ({ id, title: `Product ${id}`, sku: `SKU-${id}`, barcode: `BAR-${id}`, overwriteExisting }))),
   };
 });
 
@@ -33,5 +34,13 @@ describe("Personal product barcode conflicts", () => {
   it("rejects duplicate barcode through the update caller", async () => {
     const caller = appRouter.createCaller(adminContext());
     await expect(caller.personal.products.update({ id: 44, data: { barcode: "DUP-BARCODE" } })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("delegates selected products to the owner-only bulk generator", async () => {
+    const caller = appRouter.createCaller(adminContext());
+    await expect(caller.personal.products.bulkGenerateCodes({ ids: [4, 9], overwriteExisting: true })).resolves.toEqual([
+      { id: 4, title: "Product 4", sku: "SKU-4", barcode: "BAR-4", overwriteExisting: true },
+      { id: 9, title: "Product 9", sku: "SKU-9", barcode: "BAR-9", overwriteExisting: true },
+    ]);
   });
 });

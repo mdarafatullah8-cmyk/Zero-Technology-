@@ -173,6 +173,24 @@ export async function getPersonalProductByHandle(handle: string) {
   return result[0];
 }
 
+export async function generatePersonalProductCodesForIds(ids: number[], overwriteExisting = false) {
+  const products = await listPersonalProducts();
+  const selected = products.filter(product => ids.includes(product.id));
+  const updated: Array<{ id: number; title: string; sku: string; barcode: string }> = [];
+  for (const product of selected) {
+    if (!overwriteExisting && product.sku && product.barcode) {
+      updated.push({ id: product.id, title: product.title, sku: product.sku, barcode: product.barcode });
+      continue;
+    }
+    const generated = await generateUniquePersonalIdentifiers(product.categoryId);
+    const sku = overwriteExisting || !product.sku ? generated.sku : product.sku;
+    const barcode = overwriteExisting || !product.barcode ? generated.barcode : product.barcode;
+    await updatePersonalProduct(product.id, { sku, barcode });
+    updated.push({ id: product.id, title: product.title, sku, barcode });
+  }
+  return updated;
+}
+
 export async function createPersonalProduct(input: InsertPersonalProduct) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");

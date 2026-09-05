@@ -82,3 +82,7 @@
 - [x] Wire BarcodeTools downloads and print output through the shared barcode artifact plan and test that consumption
 - [x] Add mounted BarcodeTools action tests for SVG/PNG filenames and printer dimensions sourced from barcodeArtifactPlan
 - [x] Ensure the mounted BarcodeTools action test is discovered and executed by the project’s Vitest pattern
+- [x] Add bulk selection controls to the Personal admin product list
+- [x] Add owner-only bulk generation for missing SKU/barcode identifiers with conflict-safe persistence
+- [x] Add bulk multi-label PDF export and browser print for selected products
+- [ ] Add focused bulk barcode tests, full regression validation, GitHub sync, and checkpoint

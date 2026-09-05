@@ -10,6 +10,7 @@ import {
   getPersonalProductBySku,
   getPersonalProductByBarcode,
   generateUniquePersonalIdentifiers,
+  generatePersonalProductCodesForIds,
   getStoreSettings,
   listPersonalCategories,
   listPersonalProducts,
@@ -204,6 +205,9 @@ export const personalRouter = router({
         await ensureUniquePersonalCodes(input.data, getPersonalProductBySku, getPersonalProductByBarcode, input.id);
         return updatePersonalProduct(input.id, normalizeProductPatch(input.data));
       }),
+    bulkGenerateCodes: adminProcedure
+      .input(z.object({ ids: z.array(z.number().int().positive()).min(1).max(200), overwriteExisting: z.boolean().default(false) }))
+      .mutation(({ input }) => generatePersonalProductCodesForIds(input.ids, input.overwriteExisting)),
     remove: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
       .mutation(({ input }) => deletePersonalProduct(input.id)),
