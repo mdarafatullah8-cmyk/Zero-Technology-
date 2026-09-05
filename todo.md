@@ -85,4 +85,4 @@
 - [x] Add bulk selection controls to the Personal admin product list
 - [x] Add owner-only bulk generation for missing SKU/barcode identifiers with conflict-safe persistence
 - [x] Add bulk multi-label PDF export and browser print for selected products
-- [ ] Add focused bulk barcode tests, full regression validation, GitHub sync, and checkpoint
+- [x] Add focused bulk barcode tests, full regression validation, GitHub sync, and checkpoint
