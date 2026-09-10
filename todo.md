@@ -92,7 +92,12 @@
 - [x] Add category/subcategory, multi-currency pricing, stock, sale scheduling, and storefront price preview
 - [x] Add sizes/colors and dynamic variant-inventory combination controls
 - [x] Keep automatic visible barcode generation, media management, bulk printing, and existing storefront behavior intact
-- [ ] Add focused tests, responsive visual verification, GitHub sync, and checkpoint for the reference-style editor
+- [x] Add focused tests, responsive visual verification, GitHub sync, and checkpoint for the reference-style editor
+- [x] Capture and review a desktop-width Personal Add Product editor screenshot
+- [x] Document desktop screenshot review findings for layout, overflow, alignment, barcode visibility, and toolbar visibility
+
+- [ ] Save and verify a new recoverable checkpoint after the reference-style editor changes
+
 - [x] Persist and restore the complete Add Product draft payload for both create and edit flows
 - [x] Add focused draft save/restore/discard tests for create and edit flows
 - [x] Add mounted editor tests for complete create-mode draft save/restore/discard behavior
