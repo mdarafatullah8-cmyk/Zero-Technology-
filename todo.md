@@ -96,7 +96,7 @@
 - [x] Capture and review a desktop-width Personal Add Product editor screenshot
 - [x] Document desktop screenshot review findings for layout, overflow, alignment, barcode visibility, and toolbar visibility
 
-- [ ] Save and verify a new recoverable checkpoint after the reference-style editor changes
+- [x] Save and verify a new recoverable checkpoint after the reference-style editor changes
 
 - [x] Persist and restore the complete Add Product draft payload for both create and edit flows
 - [x] Add focused draft save/restore/discard tests for create and edit flows
