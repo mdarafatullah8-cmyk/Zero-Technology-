@@ -24,6 +24,29 @@ describe("toPersonalProduct", () => {
     expect(product.description).toContain("Warranty: 30 days");
   });
 
+  it("applies an active scheduled percentage sale to Personal pricing", () => {
+    const product = toPersonalProduct({
+      id: 9,
+      title: "Sale laptop",
+      handle: "sale-laptop",
+      description: null,
+      priceCents: 10000,
+      discountCents: 0,
+      currency: "PLN",
+      saleType: "percent",
+      saleValue: 1500,
+      saleStartsAt: new Date(Date.now() - 60_000),
+      saleEndsAt: new Date(Date.now() + 60_000),
+      imageUrl: null,
+      categoryId: null,
+      inventory: 2,
+      available: 1,
+      warranty: null,
+    });
+    expect(product.variants[0]?.price).toEqual({ amount: "85.00", currencyCode: "PLN" });
+    expect(product.variants[0]?.compareAtPrice).toEqual({ amount: "100.00", currencyCode: "PLN" });
+  });
+
   it("marks hidden or empty-stock records unavailable", () => {
     const product = toPersonalProduct({
       id: 8,

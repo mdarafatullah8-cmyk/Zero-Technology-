@@ -86,3 +86,22 @@
 - [x] Add owner-only bulk generation for missing SKU/barcode identifiers with conflict-safe persistence
 - [x] Add bulk multi-label PDF export and browser print for selected products
 - [x] Add focused bulk barcode tests, full regression validation, GitHub sync, and checkpoint
+- [x] Redesign the Personal Add Product page into the supplied reference-style structured form
+- [x] Add auto-saved draft persistence and discard-draft controls for product creation/editing
+- [x] Add multilingual names/descriptions and electronics-adapted product detail fields
+- [x] Add category/subcategory, multi-currency pricing, stock, sale scheduling, and storefront price preview
+- [x] Add sizes/colors and dynamic variant-inventory combination controls
+- [x] Keep automatic visible barcode generation, media management, bulk printing, and existing storefront behavior intact
+- [ ] Add focused tests, responsive visual verification, GitHub sync, and checkpoint for the reference-style editor
+- [x] Persist and restore the complete Add Product draft payload for both create and edit flows
+- [x] Add focused draft save/restore/discard tests for create and edit flows
+- [x] Add mounted editor tests for complete create-mode draft save/restore/discard behavior
+- [x] Expand mounted create-draft assertions across descriptions, identifiers, category, pricing, stock, details, media, specifications, variants, and inventory combinations
+- [x] Assert non-empty category, stock, primary/alternate prices, currency, and sale fields in mounted create-draft restore/autosave coverage
+
+
+- [x] Add mounted editor tests for edit-mode product-specific draft save/restore/discard behavior
+- [x] Test edit-mode autosave, remount restoration, and documented discard behavior that clears the draft for the next mount
+- [x] Document edit-mode discard semantics in the Add Product UI and project notes
+
+

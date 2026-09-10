@@ -49,15 +49,26 @@ const variantSchema = z.object({
 
 const productInput = z.object({
   title: z.string().trim().min(1).max(255),
+  titleBn: z.string().trim().max(255).optional(),
+  titlePl: z.string().trim().max(255).optional(),
   handle: z.string().trim().min(1).max(180).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description: z.string().trim().max(10000).optional(),
+  descriptionBn: z.string().trim().max(10000).optional(),
+  descriptionPl: z.string().trim().max(10000).optional(),
+  details: z.record(z.string(), z.string().trim().max(500)).optional().default({}),
   brand: z.string().trim().max(120).optional(),
   sku: z.string().trim().max(120).optional(),
   barcode: z.string().trim().max(120).optional(),
   autoGenerateCodes: z.boolean().optional().default(false),
   priceCents: z.number().int().min(0).max(100_000_000),
+  priceUsdCents: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  priceBdtCents: z.number().int().min(0).max(100_000_000).nullable().optional(),
   discountCents: z.number().int().min(0).max(100_000_000).default(0),
   currency: z.string().trim().length(3).transform(value => value.toUpperCase()),
+  saleType: z.enum(["percent", "amount"]).nullable().optional(),
+  saleValue: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  saleStartsAt: z.string().datetime().nullable().optional(),
+  saleEndsAt: z.string().datetime().nullable().optional(),
   imageUrl: z.string().trim().max(2000).optional().or(z.literal("")),
   gallery: z.array(mediaSchema).max(50).optional().default([]),
   categoryId: z.number().int().positive().nullable().optional(),
@@ -66,6 +77,9 @@ const productInput = z.object({
   warranty: z.string().trim().max(120).optional(),
   specifications: z.array(specificationSchema).max(100).optional().default([]),
   variants: z.array(variantSchema).max(100).optional().default([]),
+  sizes: z.array(z.string().trim().min(1).max(80)).max(100).optional().default([]),
+  colors: z.array(z.string().trim().min(1).max(80)).max(100).optional().default([]),
+  variantInventory: z.array(z.object({ size: z.string().trim().max(80), color: z.string().trim().max(80), inventory: z.number().int().min(0).max(1_000_000), sku: z.string().trim().max(120).optional() })).max(500).optional().default([]),
   ratingBps: z.number().int().min(0).max(500).default(0),
 });
 
@@ -103,15 +117,25 @@ export async function ensureUniquePersonalCodes(values: { sku?: string | null; b
 }
 
 function normalizeProduct(input: ProductInput) {
-  const { gallery, specifications, variants, available, imageUrl, description, warranty, brand, sku, barcode, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
+  const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
   return {
     ...rest,
+    titleBn: titleBn || null,
+    titlePl: titlePl || null,
+    descriptionBn: descriptionBn || null,
+    descriptionPl: descriptionPl || null,
+    detailsJson: JSON.stringify(details ?? {}),
+    saleStartsAt: saleStartsAt ? new Date(saleStartsAt) : null,
+    saleEndsAt: saleEndsAt ? new Date(saleEndsAt) : null,
     brand: brand || null,
     sku: sku || null,
     barcode: barcode || null,
     galleryJson: JSON.stringify(gallery ?? []),
     specificationsJson: JSON.stringify(specifications ?? []),
     variantsJson: JSON.stringify(variants ?? []),
+    sizesJson: JSON.stringify(sizes ?? []),
+    colorsJson: JSON.stringify(colors ?? []),
+    variantInventoryJson: JSON.stringify(variantInventory ?? []),
     available: available ? 1 : 0,
     imageUrl: imageUrl || null,
     description: description || null,
@@ -120,15 +144,25 @@ function normalizeProduct(input: ProductInput) {
 }
 
 function normalizeProductPatch(input: ProductPatch) {
-  const { gallery, specifications, variants, available, imageUrl, description, warranty, brand, sku, barcode, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
+  const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
   return {
     ...rest,
+    ...(titleBn === undefined ? {} : { titleBn: titleBn || null }),
+    ...(titlePl === undefined ? {} : { titlePl: titlePl || null }),
+    ...(descriptionBn === undefined ? {} : { descriptionBn: descriptionBn || null }),
+    ...(descriptionPl === undefined ? {} : { descriptionPl: descriptionPl || null }),
+    ...(details === undefined ? {} : { detailsJson: JSON.stringify(details) }),
+    ...(saleStartsAt === undefined ? {} : { saleStartsAt: saleStartsAt ? new Date(saleStartsAt) : null }),
+    ...(saleEndsAt === undefined ? {} : { saleEndsAt: saleEndsAt ? new Date(saleEndsAt) : null }),
     ...(brand === undefined ? {} : { brand: brand || null }),
     ...(sku === undefined ? {} : { sku: sku || null }),
     ...(barcode === undefined ? {} : { barcode: barcode || null }),
     ...(gallery === undefined ? {} : { galleryJson: JSON.stringify(gallery) }),
     ...(specifications === undefined ? {} : { specificationsJson: JSON.stringify(specifications) }),
     ...(variants === undefined ? {} : { variantsJson: JSON.stringify(variants) }),
+    ...(sizes === undefined ? {} : { sizesJson: JSON.stringify(sizes) }),
+    ...(colors === undefined ? {} : { colorsJson: JSON.stringify(colors) }),
+    ...(variantInventory === undefined ? {} : { variantInventoryJson: JSON.stringify(variantInventory) }),
     ...(available === undefined ? {} : { available: available ? 1 : 0 }),
     ...(imageUrl === undefined ? {} : { imageUrl: imageUrl || null }),
     ...(description === undefined ? {} : { description: description || null }),
