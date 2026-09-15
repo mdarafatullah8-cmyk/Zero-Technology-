@@ -15,6 +15,7 @@ import {
   setStoreBrandSettings,
   listPersonalCategories,
   listPersonalProducts,
+  seedDemoProductsForCategories,
   setStoreCommerceMode,
   updatePersonalCategory,
   updatePersonalProduct,
@@ -280,6 +281,7 @@ export const personalRouter = router({
     bulkGenerateCodes: adminProcedure
       .input(z.object({ ids: z.array(z.number().int().positive()).min(1).max(200), overwriteExisting: z.boolean().default(false) }))
       .mutation(({ input }) => generatePersonalProductCodesForIds(input.ids, input.overwriteExisting)),
+    seedDemo: adminProcedure.mutation(() => seedDemoProductsForCategories()),
     remove: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
       .mutation(({ input }) => deletePersonalProduct(input.id)),

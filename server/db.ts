@@ -197,6 +197,60 @@ export async function createPersonalProduct(input: InsertPersonalProduct) {
   await db.insert(personalProducts).values(input);
 }
 
+export async function seedDemoProductsForCategories() {
+  let categories = await listPersonalCategories();
+  if (categories.length === 0) {
+    const starterCategories = [
+      ["Laptops & Notebooks", "laptops-notebooks"],
+      ["Chargers & Power", "chargers-power"],
+      ["RAM & SSD Storage", "ram-ssd-storage"],
+      ["Displays & Batteries", "displays-batteries"],
+      ["Accessories & Peripherals", "accessories-peripherals"],
+      ["Repair Service Parts", "repair-service-parts"],
+    ] as const;
+    for (const [name, slug] of starterCategories) {
+      await createPersonalCategory({ name, slug, description: `Demo category for ${name}`, parentId: null });
+    }
+    categories = await listPersonalCategories();
+  }
+  const products = await listPersonalProducts();
+  const existingHandles = new Set(products.map(product => product.handle));
+  const created: Array<{ categoryId: number; categoryName: string; title: string }> = [];
+  for (const category of categories) {
+    const handle = `demo-${category.slug}`;
+    if (existingHandles.has(handle)) continue;
+    const identifiers = await generateUniquePersonalIdentifiers(category.id);
+    const title = `[Demo] ${category.name} Product`;
+    await createPersonalProduct({
+      title,
+      handle,
+      description: `Demo placeholder for ${category.name}. Replace this content with your real product details and image.`,
+      detailsJson: JSON.stringify({ demo: "true", note: "Replace with real product identity" }),
+      brand: "Demo brand",
+      sku: identifiers.sku,
+      barcode: identifiers.barcode,
+      priceCents: 0,
+      discountCents: 0,
+      currency: "PLN",
+      imageUrl: null,
+      galleryJson: JSON.stringify([]),
+      categoryId: category.id,
+      specificationsJson: JSON.stringify([]),
+      variantsJson: JSON.stringify([]),
+      sizesJson: JSON.stringify([]),
+      colorsJson: JSON.stringify([]),
+      variantInventoryJson: JSON.stringify([]),
+      ratingBps: 0,
+      inventory: 0,
+      available: 0,
+      warranty: "Replace with real warranty",
+    });
+    existingHandles.add(handle);
+    created.push({ categoryId: category.id, categoryName: category.name, title });
+  }
+  return { created, totalCategories: categories.length };
+}
+
 export async function updatePersonalProduct(id: number, input: Partial<InsertPersonalProduct>) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
