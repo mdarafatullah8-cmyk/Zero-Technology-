@@ -40,16 +40,23 @@ export function registerOAuthRoutes(app: Express) {
         return;
       }
 
+      const normalizedEmail = typeof userInfo.email === "string" && userInfo.email.trim()
+        ? userInfo.email.trim().toLowerCase()
+        : null;
+      const normalizedName = typeof userInfo.name === "string" && userInfo.name.trim()
+        ? userInfo.name.trim()
+        : normalizedEmail?.split("@")[0] || `Owner ${userInfo.openId.slice(0, 8)}`;
+
       await db.upsertUser({
         openId: userInfo.openId,
-        name: userInfo.name || null,
-        email: userInfo.email ?? null,
+        name: normalizedName,
+        email: normalizedEmail,
         loginMethod: userInfo.loginMethod ?? userInfo.platform ?? null,
         lastSignedIn: new Date(),
       });
 
       const sessionToken = await sdk.createSessionToken(userInfo.openId, {
-        name: userInfo.name || "",
+        name: normalizedName,
         expiresInMs: ONE_YEAR_MS,
       });
 

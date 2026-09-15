@@ -57,6 +57,13 @@
       "when": 1789480105078,
       "tag": "0007_fantastic_banshee",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1789482717419,
+      "tag": "0008_nifty_violations",
+      "breakpoints": true
     }
   ]
 }

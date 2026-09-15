@@ -16,6 +16,7 @@ import {
   listPersonalCategories,
   listPersonalProducts,
   seedDemoProductsForCategories,
+  setMasterOwnerSettings,
   setStoreCommerceMode,
   updatePersonalCategory,
   updatePersonalProduct,
@@ -24,6 +25,8 @@ import {
 } from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
+import { ENV } from "../_core/env";
+import { hashOwnerPassword, verifyOwnerPassword } from "../owner-security";
 
 const mediaSchema = z.object({
   type: z.enum(["image", "video"]),
@@ -108,6 +111,19 @@ const personalOrderInput = z.object({
 
 const categoryPatch = categoryInput.partial();
 const productPatch = productInput.partial();
+
+const masterOwnerInput = z.object({
+  name: z.string().trim().min(1).max(180),
+  email: z.string().trim().email().max(320),
+  currentPassword: z.string().min(1).max(128).optional(),
+  newPassword: z.string().min(12).max(128).optional(),
+});
+
+function assertVerifiedMasterOwner(user: { role: string; openId: string }) {
+  if (user.role !== "admin" || (ENV.ownerOpenId && user.openId !== ENV.ownerOpenId)) {
+    throw new TRPCError({ code: "FORBIDDEN", message: "Only the verified master owner can change these settings." });
+  }
+}
 
 type ProductInput = z.infer<typeof productInput>;
 type ProductPatch = z.infer<typeof productPatch>;
@@ -214,6 +230,35 @@ export const personalRouter = router({
       const current = await getStoreSettings();
       await setStoreBrandSettings({ brandName: current.brandName, brandTagline: current.brandTagline, brandLogoUrl: null, brandLogoKey: null });
       return getStoreSettings();
+    }),
+    masterOwner: router({
+      get: adminProcedure.query(async ({ ctx }) => {
+        assertVerifiedMasterOwner(ctx.user);
+        const settings = await getStoreSettings();
+        return {
+          name: settings.masterOwnerName ?? ctx.user.name ?? "",
+          email: settings.masterOwnerEmail ?? ctx.user.email ?? "",
+          configured: Boolean(settings.masterOwnerPasswordHash),
+          updatedAt: settings.masterOwnerConfiguredAt,
+        };
+      }),
+      update: adminProcedure.input(masterOwnerInput).mutation(async ({ ctx, input }) => {
+        assertVerifiedMasterOwner(ctx.user);
+        const settings = await getStoreSettings();
+        if (settings.masterOwnerPasswordHash && !verifyOwnerPassword(input.currentPassword ?? "", settings.masterOwnerPasswordHash)) {
+          throw new TRPCError({ code: "UNAUTHORIZED", message: "Current master password is incorrect." });
+        }
+        if (!settings.masterOwnerPasswordHash && !input.newPassword) {
+          throw new TRPCError({ code: "BAD_REQUEST", message: "Set a master password before saving owner settings." });
+        }
+        await setMasterOwnerSettings({
+          name: input.name,
+          email: input.email,
+          passwordHash: input.newPassword ? hashOwnerPassword(input.newPassword) : undefined,
+          updatedByOpenId: ctx.user.openId,
+        });
+        return { success: true as const };
+      }),
     }),
   }),
   categories: router({

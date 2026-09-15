@@ -267,9 +267,9 @@ export async function getStoreSettings() {
   const db = await getDb();
   const shopifyConfigured = Boolean(ENV.shopifyStoreDomain && ENV.shopifyStorefrontApiAccessToken);
   const defaultCommerceMode = shopifyConfigured ? "shopify" : "personal";
-  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
   return !shopifyConfigured && settings.commerceMode === "shopify" ? { ...settings, commerceMode: "personal" as const } : settings;
 }
 
@@ -296,6 +296,34 @@ export async function setStoreBrandSettings(input: { brandName: string; brandTag
       brandTagline: input.brandTagline,
       brandLogoUrl: input.brandLogoUrl,
       brandLogoKey: input.brandLogoKey,
+    },
+  });
+}
+
+export async function setMasterOwnerSettings(input: { name: string; email: string; passwordHash?: string; updatedByOpenId: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const current = await getStoreSettings();
+  const values = {
+    id: 1,
+    commerceMode: current.commerceMode,
+    brandName: current.brandName,
+    brandTagline: current.brandTagline,
+    brandLogoUrl: current.brandLogoUrl,
+    brandLogoKey: current.brandLogoKey,
+    masterOwnerName: input.name,
+    masterOwnerEmail: input.email,
+    ...(input.passwordHash ? { masterOwnerPasswordHash: input.passwordHash } : {}),
+    masterOwnerConfiguredAt: current.masterOwnerConfiguredAt ?? new Date(),
+    masterOwnerUpdatedByOpenId: input.updatedByOpenId,
+  };
+  await db.insert(storeSettings).values(values).onDuplicateKeyUpdate({
+    set: {
+      masterOwnerName: input.name,
+      masterOwnerEmail: input.email,
+      ...(input.passwordHash ? { masterOwnerPasswordHash: input.passwordHash } : {}),
+      masterOwnerConfiguredAt: current.masterOwnerConfiguredAt ?? new Date(),
+      masterOwnerUpdatedByOpenId: input.updatedByOpenId,
     },
   });
 }
