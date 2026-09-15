@@ -215,7 +215,7 @@ export const personalRouter = router({
           const [, contentType, encoded] = match;
           const data = Buffer.from(encoded, "base64");
           if (data.byteLength > 8 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "Logo must be smaller than 8 MB." });
-          const uploaded = await storagePut(`brand/${input.brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "logo"}`, data, contentType);
+          const uploaded = await storagePut(`media-library/brand/${input.brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "logo"}`, data, contentType);
           brandLogoUrl = uploaded.url;
           brandLogoKey = uploaded.key;
         } else {
@@ -300,7 +300,7 @@ export const personalRouter = router({
     })).mutation(async ({ input, ctx }) => {
       const safeName = input.fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
       const data = Buffer.from(input.dataBase64, "base64");
-      const uploaded = await storagePut(`personal-catalog/${ctx.user.id}/${Date.now()}-${safeName}`, data, input.contentType);
+      const uploaded = await storagePut(`media-library/catalog/${ctx.user.id}/${Date.now()}-${safeName}`, data, input.contentType);
       return { ...uploaded, type: input.contentType.startsWith("video/") ? "video" as const : "image" as const, alt: safeName };
     }),
   }),
