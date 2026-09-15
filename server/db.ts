@@ -211,9 +211,12 @@ export async function deletePersonalProduct(id: number) {
 
 export async function getStoreSettings() {
   const db = await getDb();
-  if (!db) return { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  const shopifyConfigured = Boolean(ENV.shopifyStoreDomain && ENV.shopifyStorefrontApiAccessToken);
+  const defaultCommerceMode = shopifyConfigured ? "shopify" : "personal";
+  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  return result[0] ?? { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  return !shopifyConfigured && settings.commerceMode === "shopify" ? { ...settings, commerceMode: "personal" as const } : settings;
 }
 
 export async function setStoreCommerceMode(commerceMode: "shopify" | "personal") {

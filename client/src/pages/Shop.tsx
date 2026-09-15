@@ -29,9 +29,9 @@ function ProductCard({ product, onAdd, wished, onWish }: { product: CatalogProdu
 }
 
 export default function Shop() {
-  const { data: settings } = trpc.personal.settings.get.useQuery();
-  const mode = settings?.commerceMode ?? "shopify";
-  const shopifyQuery = trpc.commerce.products.list.useQuery({ first: 50 }, { enabled: mode === "shopify" });
+  const { data: settings, isLoading: settingsLoading } = trpc.personal.settings.get.useQuery();
+  const mode = settings?.commerceMode ?? "personal";
+  const shopifyQuery = trpc.commerce.products.list.useQuery({ first: 50 }, { enabled: !settingsLoading && mode === "shopify" });
   const shopifyUnavailable = mode === "shopify" && Boolean(shopifyQuery.error);
   const effectiveMode = mode === "personal" || shopifyUnavailable ? "personal" : "shopify";
   const personalQuery = trpc.personal.products.list.useQuery(undefined, { enabled: effectiveMode === "personal" });
