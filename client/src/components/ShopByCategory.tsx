@@ -1,155 +1,30 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Package } from "lucide-react";
 import { useLocation } from "wouter";
+import { trpc } from "@/lib/trpc";
+import { toPersonalProduct } from "@/lib/personal";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const fallbackCategories = [
+  { title: "Laptops & Notebooks", subtext: "High performance work & gaming laptops", icon: "💻", color: "from-blue-500 to-blue-700" },
+  { title: "Chargers & Power", subtext: "Reliable adapters and power accessories", icon: "🔌", color: "from-orange-500 to-orange-700" },
+  { title: "RAM & SSD Storage", subtext: "High-speed memory and storage upgrades", icon: "💾", color: "from-green-500 to-green-700" },
+  { title: "Displays & Batteries", subtext: "Repair parts for dependable laptop care", icon: "🖥️", color: "from-cyan-500 to-cyan-700" },
+  { title: "Accessories & Peripherals", subtext: "Keyboards, mice, bags and cooling pads", icon: "🖱️", color: "from-purple-500 to-purple-700" },
+  { title: "Repair Service Parts", subtext: "Genuine components with warranty support", icon: "🔧", color: "from-red-500 to-red-700" },
+];
 
 export default function ShopByCategory() {
-  const [, setLocation] = useLocation();
-  const navigate = (path: string) => setLocation(path);
+  const [, navigate] = useLocation();
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  const mode = settings?.commerceMode ?? "shopify";
+  const { data: personalCategories = [] } = trpc.personal.categories.list.useQuery(undefined, { enabled: mode === "personal" });
+  const { data: personalProducts = [] } = trpc.personal.products.list.useQuery(undefined, { enabled: mode === "personal" });
+  const products = personalProducts.map(toPersonalProduct);
+  const categories = mode === "personal" && personalCategories.length > 0
+    ? personalCategories.slice(0, 6).map((category, index) => ({ id: String(category.id), title: category.name, subtext: category.description || "Browse products in this collection", icon: ["💻", "🔌", "💾", "🖥️", "🖱️", "🔧"][index % 6], color: ["from-blue-500 to-blue-700", "from-orange-500 to-orange-700", "from-green-500 to-green-700", "from-cyan-500 to-cyan-700", "from-purple-500 to-purple-700", "from-red-500 to-red-700"][index % 6] }))
+    : fallbackCategories.map((category, index) => ({ ...category, id: `fallback-${index}` }));
+  const featuredProducts = products.slice(0, 4);
 
-  const categories = [
-    {
-      id: 1,
-      title: "Laptops & Notebooks",
-      subtext: "High performance work & gaming laptops",
-      gradient: "from-blue-900/40 to-blue-600/80",
-      icon: "💻",
-      color: "from-blue-500 to-blue-700",
-    },
-    {
-      id: 2,
-      title: "Processors & Motherboards",
-      subtext: "Core components for custom builds",
-      gradient: "from-purple-900/40 to-purple-600/80",
-      icon: "⚙️",
-      color: "from-purple-500 to-purple-700",
-    },
-    {
-      id: 3,
-      title: "RAM & SSD Storage",
-      subtext: "High-speed memory & storage upgrades",
-      gradient: "from-green-900/40 to-green-600/80",
-      icon: "💾",
-      color: "from-green-500 to-green-700",
-    },
-    {
-      id: 4,
-      title: "Graphics Cards",
-      subtext: "Powerful GPUs for gaming & rendering",
-      gradient: "from-red-900/40 to-red-600/80",
-      icon: "🎮",
-      color: "from-red-500 to-red-700",
-    },
-    {
-      id: 5,
-      title: "Accessories & Peripherals",
-      subtext: "Keyboards, mice, bags & cooling pads",
-      gradient: "from-orange-900/40 to-orange-600/80",
-      icon: "🖱️",
-      color: "from-orange-500 to-orange-700",
-    },
-    {
-      id: 6,
-      title: "Repair & Service Parts",
-      subtext: "Displays, batteries & power adapters",
-      gradient: "from-cyan-900/40 to-cyan-600/80",
-      icon: "🔧",
-      color: "from-cyan-500 to-cyan-700",
-    },
-  ];
-
-  return (
-    <section className="py-24 bg-background">
-      <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-16">
-          <div>
-            <p className="text-xs font-bold text-primary uppercase tracking-[0.2em] mb-3">
-              Shop By Category
-            </p>
-            <h2 className="text-5xl md:text-6xl font-bold text-foreground leading-tight">
-              Featured Collections
-            </h2>
-          </div>
-          <button
-            onClick={() => navigate("/shop")}
-            className="mt-6 md:mt-0 text-primary hover:text-primary/80 font-semibold flex items-center gap-2 transition-colors duration-300 group"
-          >
-            View All
-            <ArrowRight
-              size={20}
-              className="group-hover:translate-x-1 transition-transform duration-300"
-            />
-          </button>
-        </div>
-
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {categories.map((category) => (
-            <div
-              key={category.id}
-              className="group relative overflow-hidden rounded-xl aspect-[4/5] cursor-pointer"
-              onClick={() => navigate("/shop")}
-            >
-              {/* Background with gradient */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${category.color} transition-transform duration-700 group-hover:scale-110`}
-              />
-
-              {/* Dark overlay gradient */}
-              <div
-                className={`absolute inset-0 bg-gradient-to-t ${category.gradient} opacity-90 group-hover:opacity-75 transition-opacity duration-500`}
-              />
-
-              {/* Icon/Visual element */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-20 group-hover:opacity-30 transition-opacity duration-500 text-8xl">
-                {category.icon}
-              </div>
-
-              {/* Content - positioned at bottom */}
-              <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-8">
-                {/* Title */}
-                <h3 className="text-2xl md:text-3xl font-bold text-white mb-2 leading-tight">
-                  {category.title}
-                </h3>
-
-                {/* Subtext */}
-                <p className="text-white/80 text-sm md:text-base font-light mb-6 line-clamp-2">
-                  {category.subtext}
-                </p>
-
-                {/* Shop Now Link */}
-                <div className="flex items-center gap-2 text-white font-semibold text-sm md:text-base group/link">
-                  <span className="group-hover/link:translate-x-1 transition-transform duration-300">
-                    Shop now
-                  </span>
-                  <ArrowRight
-                    size={18}
-                    className="group-hover/link:translate-x-1 transition-transform duration-300"
-                  />
-                </div>
-              </div>
-
-              {/* Hover border effect */}
-              <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/20 rounded-xl transition-all duration-500" />
-            </div>
-          ))}
-        </div>
-
-        {/* Bottom CTA Section */}
-        <div className="mt-20 pt-12 border-t border-border">
-          <div className="max-w-2xl">
-            <p className="text-foreground/70 text-lg mb-6">
-              Browse our complete selection of laptop components, accessories, and repair parts. 
-              All products come with warranty and genuine authenticity guarantee.
-            </p>
-            <button
-              onClick={() => navigate("/shop")}
-              className="px-8 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary/90 transition-all duration-300 transform hover:scale-105 shadow-lg"
-            >
-              Explore All Products
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+  return <section className="border-y border-border bg-background py-20"><div className="w-full px-4 sm:px-6 lg:px-8"><div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between"><div><p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">Shop by category</p><h2 className="text-4xl font-bold leading-tight text-foreground md:text-5xl">Find the right gear for your setup.</h2><p className="mt-3 max-w-2xl text-foreground/70">Browse focused collections instead of searching through one long product list.</p></div><Button type="button" variant="outline" onClick={() => navigate("/shop")} className="w-fit">View all products <ArrowRight className="ml-2 h-4 w-4" /></Button></div><div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">{categories.map(category => <button type="button" key={category.id} onClick={() => navigate(mode === "personal" && category.id.startsWith("fallback-") ? "/shop" : `/shop?category=${encodeURIComponent(category.id)}`)} className={`group relative min-h-44 overflow-hidden rounded-2xl bg-gradient-to-br ${category.color} p-5 text-left text-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl`}><span className="text-4xl">{category.icon}</span><span className="absolute inset-x-5 bottom-5"><span className="block text-lg font-bold leading-tight">{category.title}</span><span className="mt-1 block text-xs text-white/80">{category.subtext}</span><ArrowRight className="mt-3 h-4 w-4 transition group-hover:translate-x-1" /></span></button>)}</div><div className="mt-20"><div className="flex items-end justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-primary">Featured products</p><h3 className="text-3xl font-bold">Popular picks from the catalog</h3></div><Button type="button" variant="ghost" onClick={() => navigate("/shop")}>Explore shop <ArrowRight className="ml-2 h-4 w-4" /></Button></div>{mode === "personal" && featuredProducts.length > 0 ? <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{featuredProducts.map(product => <Card key={product.id} className="group overflow-hidden"><button type="button" onClick={() => navigate(`/product?handle=${encodeURIComponent(product.handle)}`)} className="block w-full text-left"><div className="flex h-44 items-center justify-center bg-muted/60 p-4">{product.images[0] ? <img src={product.images[0].url} alt={product.title} className="h-full w-full object-contain transition group-hover:scale-105" /> : <Package className="h-12 w-12 text-muted-foreground" />}</div><div className="p-4"><p className="line-clamp-2 font-bold">{product.title}</p><p className="mt-2 text-lg font-bold text-primary">{product.priceRange.min.currencyCode} {product.priceRange.min.amount}</p>{product.brand && <p className="mt-1 text-xs text-muted-foreground">{product.brand}</p>}</div></button></Card>)}</div> : <div className="mt-6 rounded-2xl border border-dashed bg-muted/30 p-8 text-center"><p className="font-semibold">Featured products will appear here</p><p className="mt-1 text-sm text-muted-foreground">Add products in the dashboard and select Personal catalog to showcase them on the homepage.</p><Button type="button" className="mt-4" onClick={() => navigate("/shop")}>Browse the shop</Button></div>}</div></div></section>;
 }
