@@ -14,15 +14,16 @@ if ! git -C "$HOSTED_ROOT" diff-tree --no-commit-id --name-only -r HEAD >/dev/nu
   exit 0
 fi
 
-rsync -a --delete \
-  --exclude='.git/' \
+find "$CANONICAL_ROOT" -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+tar -C "$HOSTED_ROOT" \
+  --exclude='.git' \
   --exclude='.project-config.json' \
-  --exclude='.manus-logs/' \
-  --exclude='node_modules/' \
-  --exclude='dist/' \
+  --exclude='.manus-logs' \
+  --exclude='node_modules' \
+  --exclude='dist' \
   --exclude='.env' \
   --exclude='.env.*' \
-  "$HOSTED_ROOT/" "$CANONICAL_ROOT/"
+  -cf - . | tar -C "$CANONICAL_ROOT" -xf -
 
 if [[ -z "$(git -C "$CANONICAL_ROOT" status --short)" ]]; then
   echo "[github-sync] GitHub repository already matches hosted project."
