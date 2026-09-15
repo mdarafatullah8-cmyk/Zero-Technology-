@@ -1,0 +1,177 @@
+import { useLocation } from "wouter";
+import { Facebook, Instagram, Youtube, MessageCircle, Laptop } from "lucide-react";
+
+export default function Footer() {
+  const [, navigate] = useLocation();
+
+  return (
+    <footer className="bg-foreground text-white py-12">
+      <div className="container mx-auto px-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          {/* Brand */}
+          <div>
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                <Laptop className="h-6 w-6" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-lg font-black tracking-tight text-white">THESWEETLIE</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">Laptop care</p>
+              </div>
+            </div>
+            <p className="text-gray-300 text-sm font-semibold mb-2">PC-TECH</p>
+            <p className="text-gray-300 text-sm">
+              Expert laptop repair and genuine accessories in Feni, Bangladesh.
+            </p>
+          </div>
+
+          {/* Quick Links */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">Quick Links</h3>
+            <ul className="space-y-2 text-sm text-gray-300">
+              <li>
+                <button
+                  onClick={() => navigate("/services")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Services
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/shop")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Shop
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/track-repair")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Track Repair
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/blog")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Blog
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Support */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">Support</h3>
+            <ul className="space-y-2 text-sm text-gray-300">
+              <li>
+                <button
+                  onClick={() => navigate("/faq")}
+                  className="hover:text-accent transition-colors"
+                >
+                  FAQ
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/contact")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Contact Us
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/warranty-policy")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Warranty
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/return-policy")}
+                  className="hover:text-accent transition-colors"
+                >
+                  Returns
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h3 className="font-bold text-lg mb-4">Contact</h3>
+            <div className="space-y-2 text-sm text-gray-300">
+              <p>📍 Shop No:70 Somobay Super Market Complex, 3 SSK Road, Feni</p>
+              <p>📞 +880-1898-896050</p>
+              <p>💬 WhatsApp: +880-1898-896050</p>
+              <p>✉️ info@pc-tech.com</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Social Links */}
+        <div className="border-t border-gray-700 pt-8 flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-4">
+            <a
+              href="#"
+              className="w-10 h-10 bg-accent rounded-full flex items-center justify-center hover:bg-accent/80 transition-colors"
+            >
+              <Facebook size={18} className="text-foreground" />
+            </a>
+            <a
+              href="#"
+              className="w-10 h-10 bg-accent rounded-full flex items-center justify-center hover:bg-accent/80 transition-colors"
+            >
+              <Instagram size={18} className="text-foreground" />
+            </a>
+            <a
+              href="#"
+              className="w-10 h-10 bg-accent rounded-full flex items-center justify-center hover:bg-accent/80 transition-colors"
+            >
+              <Youtube size={18} className="text-foreground" />
+            </a>
+            <a
+              href="#"
+              className="w-10 h-10 bg-accent rounded-full flex items-center justify-center hover:bg-accent/80 transition-colors"
+            >
+              <MessageCircle size={18} className="text-foreground" />
+            </a>
+          </div>
+
+          {/* Legal Links */}
+          <div className="flex items-center gap-4 text-sm text-gray-300">
+            <button
+              onClick={() => navigate("/privacy-policy")}
+              className="hover:text-accent transition-colors"
+            >
+              Privacy
+            </button>
+            <button
+              onClick={() => navigate("/terms-conditions")}
+              className="hover:text-accent transition-colors"
+            >
+              Terms
+            </button>
+            <span>&copy; 2026 THESWEETLIE. All rights reserved.</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Floating WhatsApp Button */}
+      <a
+        href="https://wa.me/8801898896050"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="fixed bottom-6 right-6 w-14 h-14 bg-green-500 rounded-full flex items-center justify-center hover:bg-green-600 transition-colors shadow-lg z-40 hover:scale-110 transition-transform"
+      >
+        <MessageCircle size={24} className="text-white" />
+      </a>
+    </footer>
+  );
+}

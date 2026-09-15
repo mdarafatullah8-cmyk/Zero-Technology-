@@ -1,6 +1,16 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import {
+  InsertPersonalCategory,
+  InsertPersonalProduct,
+  InsertUser,
+  personalCategories,
+  personalProducts,
+  personalOrders,
+  InsertPersonalOrder,
+  storeSettings,
+  users,
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +99,146 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function listPersonalCategories() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(personalCategories).orderBy(personalCategories.name);
+}
+
+export async function getPersonalCategoryById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalCategories).where(eq(personalCategories.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getPersonalProductBySku(sku: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalProducts).where(eq(personalProducts.sku, sku)).limit(1);
+  return result[0];
+}
+
+export async function getPersonalProductByBarcode(barcode: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalProducts).where(eq(personalProducts.barcode, barcode)).limit(1);
+  return result[0];
+}
+
+export async function generateUniquePersonalIdentifiers(categoryId?: number | null) {
+  const category = categoryId ? await getPersonalCategoryById(categoryId) : undefined;
+  const categoryToken = (category?.name ?? "GEN").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 8) || "GEN";
+  const year = new Date().getFullYear();
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const suffix = String(Math.floor(Math.random() * 9000) + 1000).padStart(4, "0");
+    const code = `TSL-${categoryToken}-${suffix}-${year}`;
+    if (!(await getPersonalProductBySku(code)) && !(await getPersonalProductByBarcode(code))) return { sku: code, barcode: code };
+  }
+  throw new Error("Unable to generate a unique SKU and barcode. Please try again.");
+}
+
+export async function createPersonalCategory(input: InsertPersonalCategory) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(personalCategories).values(input);
+}
+
+export async function updatePersonalCategory(id: number, input: Partial<InsertPersonalCategory>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(personalCategories).set(input).where(eq(personalCategories.id, id));
+}
+
+export async function deletePersonalCategory(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.delete(personalCategories).where(eq(personalCategories.id, id));
+}
+
+export async function listPersonalProducts(categoryId?: number) {
+  const db = await getDb();
+  if (!db) return [];
+  const query = db.select().from(personalProducts);
+  if (categoryId) {
+    return query.where(eq(personalProducts.categoryId, categoryId)).orderBy(desc(personalProducts.updatedAt));
+  }
+  return query.orderBy(desc(personalProducts.updatedAt));
+}
+
+export async function getPersonalProductByHandle(handle: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalProducts).where(eq(personalProducts.handle, handle)).limit(1);
+  return result[0];
+}
+
+export async function generatePersonalProductCodesForIds(ids: number[], overwriteExisting = false) {
+  const products = await listPersonalProducts();
+  const selected = products.filter(product => ids.includes(product.id));
+  const updated: Array<{ id: number; title: string; sku: string; barcode: string }> = [];
+  for (const product of selected) {
+    if (!overwriteExisting && product.sku && product.barcode) {
+      updated.push({ id: product.id, title: product.title, sku: product.sku, barcode: product.barcode });
+      continue;
+    }
+    const generated = await generateUniquePersonalIdentifiers(product.categoryId);
+    const sku = overwriteExisting || !product.sku ? generated.sku : product.sku;
+    const barcode = overwriteExisting || !product.barcode ? generated.barcode : product.barcode;
+    await updatePersonalProduct(product.id, { sku, barcode });
+    updated.push({ id: product.id, title: product.title, sku, barcode });
+  }
+  return updated;
+}
+
+export async function createPersonalProduct(input: InsertPersonalProduct) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(personalProducts).values(input);
+}
+
+export async function updatePersonalProduct(id: number, input: Partial<InsertPersonalProduct>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(personalProducts).set(input).where(eq(personalProducts.id, id));
+}
+
+export async function deletePersonalProduct(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.delete(personalProducts).where(eq(personalProducts.id, id));
+}
+
+export async function getStoreSettings() {
+  const db = await getDb();
+  if (!db) return { id: 1, commerceMode: "shopify" as const, updatedAt: new Date() };
+  const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
+  return result[0] ?? { id: 1, commerceMode: "shopify" as const, updatedAt: new Date() };
+}
+
+export async function setStoreCommerceMode(commerceMode: "shopify" | "personal") {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(storeSettings).values({ id: 1, commerceMode }).onDuplicateKeyUpdate({ set: { commerceMode } });
+}
+
+export async function createPersonalOrder(input: Omit<InsertPersonalOrder, "orderNumber">) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const orderNumber = `ORD-${Date.now().toString(36).toUpperCase()}`;
+  await db.insert(personalOrders).values({ ...input, orderNumber });
+  return orderNumber;
+}
+
+export async function listPersonalOrders() {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(personalOrders).orderBy(desc(personalOrders.createdAt));
+}
+
+export async function updatePersonalOrderStatus(id: number, status: "new" | "processing" | "completed" | "cancelled") {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(personalOrders).set({ status }).where(eq(personalOrders.id, id));
+}
+

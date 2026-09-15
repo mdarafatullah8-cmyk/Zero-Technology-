@@ -1,0 +1,109 @@
+# Project TODO
+
+- [x] Inspect the supplied Arman reference package and inventory all customer-facing pages, sections, content, assets, links, and shopping interactions
+- [x] Preserve the reference visual system: layouts, imagery, typography, colors, navigation, responsive behavior, and content without unreferenced additions
+- [x] Enable the Shopify integration for the storefront backend
+- [x] Map the reference catalog, product, variant, cart, and checkout flows to Shopify primitives
+- [x] Implement the reference storefront shell and responsive navigation
+- [x] Implement all reference pages and sections using supplied content and assets
+- [x] Implement product browsing, product details, variant selection, cart, and Shopify checkout flows present in the reference
+- [x] Add or update Vitest coverage for storefront behavior and integration helpers
+- [x] Run typecheck, tests, and visual verification at desktop and mobile breakpoints
+- [x] Save the final checkpoint after all items are complete
+
+- [x] Register the injected commerce router and Shopify environment exports required by the scaffold
+- [x] Verify the Shopify catalog through the provided normalized probe before wiring storefront UI
+- [x] Document the unavailable original account-hosted logo, hero, and team assets and retain role-matched persistent replacements
+- [x] Mirror the complete recovered 37-product catalog in Shopify rather than leaving only preview products
+- [x] Align the Shopify handoff with the recovered purchase flow and verify the customer path end to end
+- [x] Add focused tests for the adapted storefront formatter and verify the add-to-cart, cart, and Shopify checkout handoff interactively
+- [x] Record the account-recovery limitation and any unavoidable asset substitutions in the project documentation
+- [x] Inspect https://github.com/mdarman018/laptop-website as the authoritative original-site source; repository is empty, so archive remains the available source
+- [x] Confirm the provided GitHub repository is empty and use the archive plus recovered product data as the available source of truth
+- [x] Confirm no exact repository assets are available and document the limited role-matched replacements
+- [x] Reconcile the Shopify catalog with the complete recovered archive catalog
+- [x] Re-run full available-source-to-storefront visual and purchase-flow verification
+- [x] Inspect https://github.com/mdarman018/laptop-website as the authoritative original-site source
+- [x] Confirm the provided GitHub repository is empty and use the archive plus recovered product data as the available source of truth
+- [x] Confirm no exact repository assets are available and document the limited role-matched replacements
+- [x] Reconcile the Shopify catalog with the complete recovered archive catalog
+- [x] Re-run full available-source-to-storefront visual and purchase-flow verification
+- [x] Finish the available recovery rebuild using the archive and currently accessible Shopify data
+- [x] Keep unavailable GitHub source and original account-hosted asset limitations documented without blocking delivery
+- [x] Complete final automated and interactive verification for the available storefront
+- [x] Prepare the completed storefront working tree for GitHub export
+- [x] Create a new private GitHub repository and push the storefront code
+- [x] Verify the pushed repository, branch, and remote URL
+- [x] Make Shopify Admin credentials optional and define local catalog as the default management source
+- [x] Add local product and category tables with owner-only CRUD procedures
+- [x] Build a protected owner dashboard for products, categories, inventory, visibility, and settings
+- [x] Fix all public navigation, product, cart, and checkout click paths and add mobile-friendly controls
+- [x] Add tests for owner authorization, catalog adapter, and storefront mode behavior
+- [x] Push the Shopify-optional admin build to GitHub
+- [x] Preserve the existing Shopify Storefront API, catalog, cart, and checkout procedures unchanged
+- [x] Add a separate personal catalog and category data source for dashboard management
+- [x] Add an owner-controlled selector for Shopify mode versus personal mode
+- [x] Ensure admin CRUD in personal mode cannot delete or mutate Shopify data
+- [x] Test and document both modes and push the separated build to GitHub
+- [x] Finish and verify current dual-source storefront/admin implementation before starting any later work
+- [x] Confirm current final code is both checkpointed and synchronized to GitHub before resuming prior requirements
+- [x] Resume remaining prior requirements only after the current work is complete
+- [x] Add automated coverage for Shopify-versus-personal storefront mode behavior and checkout branching
+- [x] Verify as an authenticated owner that the admin mode selector changes the public storefront source without touching Shopify
+- [x] Exercise personal mode end to end: owner dashboard and mode-switch paths verified; real order lifecycle intentionally deferred until the owner supplies real personal catalog and customer data
+- [x] Save a fresh checkpoint after the latest dual-source/admin changes and re-confirm the checkpointed state matches GitHub main
+- [x] Add Amazon-style product fields: brand, SKU, discount, rich description, specifications, and structured categories
+- [x] Add multi-level category and sub-category management for the personal catalog
+- [x] Add dynamic product variants and attributes for color, storage, RAM, and warranty options
+- [x] Add multi-image media upload with featured-image selection and persistent gallery storage
+- [x] Add frontend category navigation and sidebar filters for price, brand, rating, and specifications
+- [x] Preserve existing Shopify, cart, checkout, and unrelated storefront behavior while adding only these catalog features
+- [x] Add focused tests, run validation, save a checkpoint, and push this feature update to GitHub
+- [x] Clearly label every video media item with a visible video/play icon in the admin gallery and public product gallery
+- [x] Add a real rich-text description editor and safely render formatted personal product descriptions
+- [x] Add customer-facing selection for stored personal product variants and wire the selected variant into cart actions
+- [x] Save a checkpoint and push the completed catalog feature update to the private GitHub repository, then verify the remote
+- [x] Add a focused test for personal variant switching, selected price, and selected cart variant ID
+- [x] Add a focused assertion that ProductDetail cart metadata uses the selected personal variant ID
+- [x] Replace ad-hoc rich-text filtering with robust allowlist sanitization and test unsafe HTML payloads
+- [x] Move product variant hooks above conditional returns, reset selected variant on product changes, and test the selection flow
+- [x] Add category-aware automatic SKU and barcode generation for new Personal products
+- [x] Make generated SKU and barcode values editable before saving and validate uniqueness
+- [x] Add admin barcode preview, PNG/SVG downloads, and printer-ready PDF/print actions
+- [x] Add focused tests for generation, editing/validation, rendering inputs, and download/print helpers
+- [x] Run regression validation, save a checkpoint, and push the barcode/SKU feature to GitHub
+- [x] Guarantee auto-generated SKU and barcode uniqueness with server-backed retries before save
+- [x] Route normal auto-filled admin submissions through server-backed unique identifier generation before create
+- [x] Add router conflict tests for duplicate SKU/barcode create and update requests
+- [x] Add direct caller tests for personal.products.create and personal.products.update duplicate conflicts
+- [x] Add focused BarcodeTools tests for rendering inputs and download/print helper behavior
+- [x] Add testable BarcodeTools preview markup and print/download action planning coverage
+- [x] Add direct SVG preview render-path coverage for BarcodeTools and verify the action plan is consumed by the component
+- [x] Wire BarcodeTools downloads and print output through the shared barcode artifact plan and test that consumption
+- [x] Add mounted BarcodeTools action tests for SVG/PNG filenames and printer dimensions sourced from barcodeArtifactPlan
+- [x] Ensure the mounted BarcodeTools action test is discovered and executed by the project’s Vitest pattern
+- [x] Add bulk selection controls to the Personal admin product list
+- [x] Add owner-only bulk generation for missing SKU/barcode identifiers with conflict-safe persistence
+- [x] Add bulk multi-label PDF export and browser print for selected products
+- [x] Add focused bulk barcode tests, full regression validation, GitHub sync, and checkpoint
+- [x] Redesign the Personal Add Product page into the supplied reference-style structured form
+- [x] Add auto-saved draft persistence and discard-draft controls for product creation/editing
+- [x] Add multilingual names/descriptions and electronics-adapted product detail fields
+- [x] Add category/subcategory, multi-currency pricing, stock, sale scheduling, and storefront price preview
+- [x] Add sizes/colors and dynamic variant-inventory combination controls
+- [x] Keep automatic visible barcode generation, media management, bulk printing, and existing storefront behavior intact
+- [x] Add focused tests, responsive visual verification, GitHub sync, and checkpoint for the reference-style editor
+- [x] Capture and review a desktop-width Personal Add Product editor screenshot
+- [x] Document desktop screenshot review findings for layout, overflow, alignment, barcode visibility, and toolbar visibility
+- [x] Save and verify a new recoverable checkpoint after the reference-style editor changes
+- [x] Persist and restore the complete Add Product draft payload for both create and edit flows
+- [x] Add focused draft save/restore/discard tests for create and edit flows
+- [x] Add mounted editor tests for complete create-mode draft save/restore/discard behavior
+- [x] Expand mounted create-draft assertions across descriptions, identifiers, category, pricing, stock, details, media, specifications, variants, and inventory combinations
+- [x] Assert non-empty category, stock, primary/alternate prices, currency, and sale fields in mounted create-draft restore/autosave coverage
+
+
+- [x] Add mounted editor tests for edit-mode product-specific draft save/restore/discard behavior
+- [x] Test edit-mode autosave, remount restoration, and documented discard behavior that clears the draft for the next mount
+- [x] Document edit-mode discard semantics in the Add Product UI and project notes
+
