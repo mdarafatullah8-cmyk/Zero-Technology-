@@ -2,6 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
 import { trpc } from "@/lib/trpc";
 import {
+  ArrowLeft,
   Activity,
   Bell,
   Boxes,
@@ -34,6 +35,7 @@ const toolGroups = [
     label: "Control center",
     items: [
       { label: "Overview", icon: LayoutDashboard, target: "overview" },
+      { label: "Storefront", icon: Home, target: "/" },
       { label: "Brand & logo", icon: Tag, target: "brand" },
       { label: "Storefront source", icon: Store, target: "storefront" },
     ],
@@ -92,6 +94,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </button>
       <div className="hidden items-center gap-2 text-sm text-muted-foreground lg:flex"><span>Dashboard</span><ChevronRight className="h-4 w-4" /><span className="font-semibold text-foreground">Control center</span></div>
       <div className="relative ml-auto hidden w-full max-w-xl md:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search dashboard tools..." className="h-10 rounded-xl border-black/10 bg-white pl-9" /></div>
+      {location !== "/admin" && <Button variant="outline" className="hidden rounded-xl border-black/10 bg-white sm:flex" onClick={() => setLocation("/admin")}><ArrowLeft className="mr-2 h-4 w-4" />Back to dashboard</Button>}
       <Button variant="outline" className="hidden rounded-xl border-black/10 bg-white sm:flex" onClick={() => window.open("/", "_blank")}><Home className="mr-2 h-4 w-4" />Live preview</Button>
       <Button variant="ghost" size="icon" className="rounded-xl" aria-label="Notifications"><Bell className="h-5 w-5" /></Button>
       <button type="button" className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-left hover:bg-black/5 sm:flex" onClick={logout}><CircleUserRound className="h-5 w-5" /><span className="hidden max-w-28 truncate text-sm font-medium lg:block">{user.name || user.email}</span></button>
