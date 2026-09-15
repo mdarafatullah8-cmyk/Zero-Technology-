@@ -113,8 +113,14 @@ type ProductPatch = z.infer<typeof productPatch>;
 type CodeRecord = { id: number } | undefined;
 
 export async function ensureUniquePersonalCodes(values: { sku?: string | null; barcode?: string | null }, findSku: (value: string) => Promise<CodeRecord>, findBarcode: (value: string) => Promise<CodeRecord>, ignoreId?: number) {
-  if (values.sku) { const existing = await findSku(values.sku); if (existing && existing.id !== ignoreId) throw new TRPCError({ code: "CONFLICT", message: "SKU already exists." }); }
-  if (values.barcode) { const existing = await findBarcode(values.barcode); if (existing && existing.id !== ignoreId) throw new TRPCError({ code: "CONFLICT", message: "Barcode already exists." }); }
+  if (values.sku) {
+    const [existingSku, existingBarcode] = await Promise.all([findSku(values.sku), findBarcode(values.sku)]);
+    if ((existingSku && existingSku.id !== ignoreId) || (existingBarcode && existingBarcode.id !== ignoreId)) throw new TRPCError({ code: "CONFLICT", message: "SKU already exists as a SKU or barcode." });
+  }
+  if (values.barcode) {
+    const [existingBarcode, existingSku] = await Promise.all([findBarcode(values.barcode), findSku(values.barcode)]);
+    if ((existingBarcode && existingBarcode.id !== ignoreId) || (existingSku && existingSku.id !== ignoreId)) throw new TRPCError({ code: "CONFLICT", message: "Barcode already exists as a barcode or SKU." });
+  }
 }
 
 function normalizeProduct(input: ProductInput) {

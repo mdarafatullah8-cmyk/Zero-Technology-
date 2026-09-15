@@ -46,6 +46,13 @@ describe("personal catalog authorization", () => {
     await expect(ensureUniquePersonalCodes({ barcode: "TSL-LAPTOP-0002-2026" }, findSku, findBarcode, 10)).resolves.toBeUndefined();
   });
 
+  it("rejects a SKU or barcode that collides with the other identifier field", async () => {
+    const findSku = async (value: string) => value === "CROSS-FIELD" ? { id: 21 } : undefined;
+    const findBarcode = async (value: string) => value === "CROSS-FIELD" ? { id: 22 } : undefined;
+    await expect(ensureUniquePersonalCodes({ sku: "CROSS-FIELD" }, findSku, findBarcode, 99)).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(ensureUniquePersonalCodes({ barcode: "CROSS-FIELD" }, findSku, findBarcode, 99)).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
   it("blocks regular users from creating personal products", async () => {
     const caller = appRouter.createCaller(contextFor("user"));
     await expect(caller.personal.products.create({
