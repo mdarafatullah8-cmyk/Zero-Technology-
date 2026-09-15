@@ -12,6 +12,7 @@ import {
   generateUniquePersonalIdentifiers,
   generatePersonalProductCodesForIds,
   getStoreSettings,
+  setStoreBrandSettings,
   listPersonalCategories,
   listPersonalProducts,
   setStoreCommerceMode,
@@ -176,6 +177,36 @@ export const personalRouter = router({
     setMode: adminProcedure
       .input(z.object({ commerceMode: z.enum(["shopify", "personal"]) }))
       .mutation(({ input }) => setStoreCommerceMode(input.commerceMode)),
+    updateBrand: adminProcedure
+      .input(z.object({
+        brandName: z.string().trim().min(1).max(120),
+        logoDataUrl: z.string().max(12_000_000).optional(),
+      }))
+      .mutation(async ({ input }) => {
+        let brandLogoUrl: string | null = null;
+        let brandLogoKey: string | null = null;
+        if (input.logoDataUrl) {
+          const match = input.logoDataUrl.match(/^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/=]+)$/);
+          if (!match) throw new TRPCError({ code: "BAD_REQUEST", message: "Upload a PNG, JPEG, WebP, or SVG logo." });
+          const [, contentType, encoded] = match;
+          const data = Buffer.from(encoded, "base64");
+          if (data.byteLength > 8 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "Logo must be smaller than 8 MB." });
+          const uploaded = await storagePut(`brand/${input.brandName.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "logo"}`, data, contentType);
+          brandLogoUrl = uploaded.url;
+          brandLogoKey = uploaded.key;
+        } else {
+          const current = await getStoreSettings();
+          brandLogoUrl = current.brandLogoUrl;
+          brandLogoKey = current.brandLogoKey;
+        }
+        await setStoreBrandSettings({ brandName: input.brandName, brandLogoUrl, brandLogoKey });
+        return getStoreSettings();
+      }),
+    removeBrandLogo: adminProcedure.mutation(async () => {
+      const current = await getStoreSettings();
+      await setStoreBrandSettings({ brandName: current.brandName, brandLogoUrl: null, brandLogoKey: null });
+      return getStoreSettings();
+    }),
   }),
   categories: router({
     list: publicProcedure.query(() => listPersonalCategories()),

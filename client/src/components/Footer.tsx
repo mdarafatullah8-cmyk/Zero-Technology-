@@ -1,8 +1,11 @@
 import { useLocation } from "wouter";
 import { Facebook, Instagram, Youtube, MessageCircle, Laptop } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 export default function Footer() {
   const [, navigate] = useLocation();
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  const brandName = settings?.brandName || "THESWEETLIE";
 
   return (
     <footer className="bg-foreground text-white py-12">
@@ -11,11 +14,9 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                <Laptop className="h-6 w-6" aria-hidden="true" />
-              </div>
+              {settings?.brandLogoUrl ? <img src={settings.brandLogoUrl} alt={`${brandName} logo`} className="h-12 w-12 rounded-xl object-contain" /> : <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground"><Laptop className="h-6 w-6" aria-hidden="true" /></div>}
               <div>
-                <p className="text-lg font-black tracking-tight text-white">THESWEETLIE</p>
+                <p className="text-lg font-black tracking-tight text-white">{brandName}</p>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">Laptop care</p>
               </div>
             </div>
@@ -158,7 +159,7 @@ export default function Footer() {
             >
               Terms
             </button>
-            <span>&copy; 2026 THESWEETLIE. All rights reserved.</span>
+            <span>&copy; 2026 {brandName}. All rights reserved.</span>
           </div>
         </div>
       </div>

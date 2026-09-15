@@ -211,15 +211,34 @@ export async function deletePersonalProduct(id: number) {
 
 export async function getStoreSettings() {
   const db = await getDb();
-  if (!db) return { id: 1, commerceMode: "shopify" as const, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  return result[0] ?? { id: 1, commerceMode: "shopify" as const, updatedAt: new Date() };
+  return result[0] ?? { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
 }
 
 export async function setStoreCommerceMode(commerceMode: "shopify" | "personal") {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   await db.insert(storeSettings).values({ id: 1, commerceMode }).onDuplicateKeyUpdate({ set: { commerceMode } });
+}
+
+export async function setStoreBrandSettings(input: { brandName: string; brandLogoUrl: string | null; brandLogoKey: string | null }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const current = await getStoreSettings();
+  await db.insert(storeSettings).values({
+    id: 1,
+    commerceMode: current.commerceMode,
+    brandName: input.brandName,
+    brandLogoUrl: input.brandLogoUrl,
+    brandLogoKey: input.brandLogoKey,
+  }).onDuplicateKeyUpdate({
+    set: {
+      brandName: input.brandName,
+      brandLogoUrl: input.brandLogoUrl,
+      brandLogoKey: input.brandLogoKey,
+    },
+  });
 }
 
 export async function createPersonalOrder(input: Omit<InsertPersonalOrder, "orderNumber">) {
@@ -241,4 +260,3 @@ export async function updatePersonalOrderStatus(id: number, status: "new" | "pro
   if (!db) throw new Error("Database is not available");
   await db.update(personalOrders).set({ status }).where(eq(personalOrders.id, id));
 }
-

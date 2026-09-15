@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
 import AmazonProductEditor from "@/components/AmazonProductEditor";
 import BulkBarcodeTools from "@/components/BulkBarcodeTools";
@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Check, ExternalLink, Pencil, Plus, Store, Trash2, X } from "lucide-react";
+import { Check, ExternalLink, ImagePlus, Pencil, Plus, Store, Trash2, X } from "lucide-react";
 
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -28,6 +28,8 @@ export default function Admin() {
   const [editingCategoryId, setEditingCategoryId] = useState<number | null>(null);
   const [editingCategoryName, setEditingCategoryName] = useState("");
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
+  const [brandName, setBrandName] = useState("THESWEETLIE");
+  const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
 
   const modeMutation = trpc.personal.settings.setMode.useMutation({ onSuccess: () => { utils.personal.settings.get.invalidate(); toast.success("Storefront mode updated."); }, onError: error => toast.error(error.message) });
   const createCategory = trpc.personal.categories.create.useMutation({ onSuccess: () => { utils.personal.categories.list.invalidate(); setCategoryName(""); setCategoryDescription(""); setCategoryParentId(""); toast.success("Category created."); }, onError: error => toast.error(error.message) });
@@ -36,6 +38,12 @@ export default function Admin() {
   const removeProduct = trpc.personal.products.remove.useMutation({ onSuccess: () => { utils.personal.products.list.invalidate(); toast.success("Product removed."); }, onError: error => toast.error(error.message) });
   const updateOrderStatus = trpc.personal.orders.updateStatus.useMutation({ onSuccess: () => { utils.personal.orders.list.invalidate(); toast.success("Order status updated."); }, onError: error => toast.error(error.message) });
   const bulkGenerateCodes = trpc.personal.products.bulkGenerateCodes.useMutation({ onSuccess: () => { utils.personal.products.list.invalidate(); toast.success("Barcode and SKU values generated for the selected products."); }, onError: error => toast.error(error.message) });
+  const updateBrand = trpc.personal.settings.updateBrand.useMutation({ onSuccess: () => { utils.personal.settings.get.invalidate(); setLogoDataUrl(null); toast.success("Brand settings saved."); }, onError: error => toast.error(error.message) });
+  const removeBrandLogo = trpc.personal.settings.removeBrandLogo.useMutation({ onSuccess: () => { utils.personal.settings.get.invalidate(); setLogoDataUrl(null); toast.success("Brand logo removed."); }, onError: error => toast.error(error.message) });
+
+  useEffect(() => {
+    if (settings?.brandName) setBrandName(settings.brandName);
+  }, [settings?.brandName]);
 
   const selectedProduct = products.find(product => product.id === editingProductId) ?? null;
   const selectedProducts = products.filter(product => selectedProductIds.includes(product.id));
@@ -54,10 +62,19 @@ export default function Admin() {
   if (user.role !== "admin") return <DashboardLayout><div className="max-w-xl p-8"><Card className="p-8"><h1 className="mb-3 text-2xl font-bold text-primary">Owner access required</h1><p className="text-muted-foreground">This dashboard is restricted to the store owner account.</p></Card></div></DashboardLayout>;
 
   const submitCategory = (event: React.FormEvent) => { event.preventDefault(); const name = categoryName.trim(); if (!name) return; createCategory.mutate({ name, slug: slugify(name), description: categoryDescription || undefined, parentId: categoryParentId ? Number(categoryParentId) : null }); };
+  const handleLogoFile = (file: File | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { toast.error("Choose an image file for the brand logo."); return; }
+    if (file.size > 8 * 1024 * 1024) { toast.error("Logo must be smaller than 8 MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => setLogoDataUrl(typeof reader.result === "string" ? reader.result : null);
+    reader.readAsDataURL(file);
+  };
 
   return <DashboardLayout><div className="mx-auto max-w-7xl space-y-8 pb-10">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Owner dashboard</p><h1 className="mt-2 text-4xl font-bold tracking-tight">Control your storefront</h1><p className="mt-2 max-w-2xl text-muted-foreground">Manage your separate personal catalog here. Shopify remains connected independently and is never changed by these controls.</p></div><a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"><ExternalLink className="h-4 w-4" />View public storefront</a></div>
     <Card className="p-6"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><div className="flex items-center gap-2"><Store className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Storefront source</h2></div><p className="mt-2 text-sm text-muted-foreground">Choose which independent catalog the public shop reads. This does not delete or mutate the other source.</p></div><div className="flex flex-wrap gap-2"><Button type="button" variant={settings?.commerceMode === "shopify" ? "default" : "outline"} onClick={() => modeMutation.mutate({ commerceMode: "shopify" })}>Shopify catalog</Button><Button type="button" variant={settings?.commerceMode === "personal" ? "default" : "outline"} onClick={() => modeMutation.mutate({ commerceMode: "personal" })}>Personal catalog</Button></div></div></Card>
+    <Card className="p-6"><div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between"><div><div className="flex items-center gap-2"><ImagePlus className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Brand identity</h2></div><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Control the public brand name and logo shown in the header and footer. Upload a new logo to replace the current one, or remove it to use the built-in laptop mark.</p><div className="mt-5 flex flex-wrap items-center gap-4"><div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-xl border bg-muted p-2">{logoDataUrl || settings?.brandLogoUrl ? <img src={logoDataUrl || settings?.brandLogoUrl || ""} alt="Brand logo preview" className="max-h-full max-w-full object-contain" /> : <span className="text-center text-xs font-bold text-muted-foreground">No logo uploaded</span>}</div><div className="space-y-2"><Label htmlFor="brand-logo">Logo image</Label><Input id="brand-logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={event => handleLogoFile(event.target.files?.[0])} /><p className="text-xs text-muted-foreground">PNG, JPEG, WebP, or SVG · max 8 MB</p></div></div></div><div className="w-full max-w-sm space-y-3"><div><Label htmlFor="brand-name">Brand name</Label><Input id="brand-name" value={brandName} onChange={event => setBrandName(event.target.value)} maxLength={120} placeholder="Your store name" /></div><div className="flex flex-wrap gap-2"><Button type="button" onClick={() => updateBrand.mutate({ brandName: brandName.trim(), logoDataUrl: logoDataUrl ?? undefined })} disabled={updateBrand.isPending || !brandName.trim()}>{updateBrand.isPending ? "Saving…" : logoDataUrl ? "Save & replace logo" : "Save brand settings"}</Button>{settings?.brandLogoUrl && <Button type="button" variant="outline" onClick={() => removeBrandLogo.mutate()} disabled={removeBrandLogo.isPending}>{removeBrandLogo.isPending ? "Removing…" : "Delete logo"}</Button>}</div><p className="text-xs text-muted-foreground">Deleting removes the public reference. The stored upload is left untouched by design.</p></div></div></Card>
     <div className="grid gap-8 xl:grid-cols-[1.2fr_0.8fr]">
       <AmazonProductEditor categories={categories} product={selectedProduct} onSaved={() => { utils.personal.products.list.invalidate(); setEditingProductId(null); toast.success("Product saved."); }} onCancel={() => setEditingProductId(null)} />
       <Card className="p-6"><div className="mb-6"><h2 className="text-xl font-bold">Categories</h2><p className="text-sm text-muted-foreground">Create parent categories and nested sub-categories such as Electronics → Laptops → Accessories.</p></div><form onSubmit={submitCategory} className="space-y-3"><Input value={categoryName} onChange={event => setCategoryName(event.target.value)} placeholder="Category or sub-category name" required /><select value={categoryParentId} onChange={event => setCategoryParentId(event.target.value)} className="flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm"><option value="">Top-level category</option>{categoryOptions.map(category => <option key={category.id} value={category.id}>{"— ".repeat(category.depth)}{category.name}</option>)}</select><Textarea value={categoryDescription} onChange={event => setCategoryDescription(event.target.value)} placeholder="Description (optional)" rows={3} /><Button type="submit" disabled={createCategory.isPending} className="w-full"><Plus className="mr-2 h-4 w-4" />Add category</Button></form><div className="mt-6 space-y-2">{categoriesLoading ? <p className="text-sm text-muted-foreground">Loading categories…</p> : categories.length === 0 ? <p className="text-sm text-muted-foreground">No personal categories yet.</p> : categoryOptions.map(category => <div key={category.id} className="flex items-center justify-between rounded-lg border p-3" style={{ marginLeft: `${category.depth * 16}px` }}><div className="min-w-0">{editingCategoryId === category.id ? <Input value={editingCategoryName} onChange={event => setEditingCategoryName(event.target.value)} autoFocus /> : <><p className="truncate font-semibold">{category.name}</p>{category.parentId && <p className="text-xs text-muted-foreground">Sub-category of {categoryNames.get(category.parentId)}</p>}</>}</div><div className="flex items-center gap-1">{editingCategoryId === category.id ? <><Button type="button" variant="ghost" size="icon" onClick={() => updateCategory.mutate({ id: category.id, data: { name: editingCategoryName, slug: slugify(editingCategoryName) } })}><Check className="h-4 w-4" /></Button><Button type="button" variant="ghost" size="icon" onClick={() => setEditingCategoryId(null)}><X className="h-4 w-4" /></Button></> : <><Button type="button" variant="ghost" size="icon" onClick={() => { setEditingCategoryId(category.id); setEditingCategoryName(category.name); }}><Pencil className="h-4 w-4" /></Button><Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => removeCategory.mutate({ id: category.id })}><Trash2 className="h-4 w-4" /></Button></>}</div></div>)}</div></Card>

@@ -27,6 +27,16 @@ describe("personal catalog authorization", () => {
     await expect(caller.personal.settings.setMode({ commerceMode: "personal" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("blocks regular users from changing brand identity", async () => {
+    const caller = appRouter.createCaller(contextFor("user"));
+    await expect(caller.personal.settings.updateBrand({ brandName: "Unauthorized Brand" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("rejects unsupported brand logo data before storage upload", async () => {
+    const caller = appRouter.createCaller(contextFor("admin"));
+    await expect(caller.personal.settings.updateBrand({ brandName: "PC-TECH", logoDataUrl: "data:text/plain;base64,SGVsbG8=" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
   it("rejects duplicate SKU and barcode values but permits the current product", async () => {
     const findSku = async (value: string) => value === "TSL-LAPTOP-0001-2026" ? { id: 9 } : undefined;
     const findBarcode = async (value: string) => value === "TSL-LAPTOP-0002-2026" ? { id: 10 } : undefined;
