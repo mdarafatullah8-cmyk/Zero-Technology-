@@ -218,7 +218,13 @@ export async function seedDemoProductsForCategories() {
   const created: Array<{ categoryId: number; categoryName: string; title: string }> = [];
   for (const category of categories) {
     const handle = `demo-${category.slug}`;
-    if (existingHandles.has(handle)) continue;
+    const existing = products.find(product => product.handle === handle);
+    if (existing) {
+      if (!existing.available || existing.inventory < 1) {
+        await updatePersonalProduct(existing.id, { available: 1, inventory: 10 });
+      }
+      continue;
+    }
     const identifiers = await generateUniquePersonalIdentifiers(category.id);
     const title = `[Demo] ${category.name} Product`;
     await createPersonalProduct({
@@ -241,8 +247,8 @@ export async function seedDemoProductsForCategories() {
       colorsJson: JSON.stringify([]),
       variantInventoryJson: JSON.stringify([]),
       ratingBps: 0,
-      inventory: 0,
-      available: 0,
+      inventory: 10,
+      available: 1,
       warranty: "Replace with real warranty",
     });
     existingHandles.add(handle);
