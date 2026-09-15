@@ -23,6 +23,10 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import ProductDetail from "./pages/ProductDetail";
 import Admin from "./pages/Admin";
+import Analytics from "./pages/Analytics";
+import HomepageContent from "./pages/HomepageContent";
+import Promotions from "./pages/Promotions";
+import MediaManagement from "./pages/MediaManagement";
 
 function Router() {
   return (
@@ -45,6 +49,10 @@ function Router() {
       <Route path={"/cart"} component={Cart} />
       <Route path={"/checkout"} component={Checkout} />
       <Route path={"/admin"} component={Admin} />
+      <Route path={"/admin/analytics"} component={Analytics} />
+      <Route path={"/admin/homepage"} component={HomepageContent} />
+      <Route path={"/admin/promotions"} component={Promotions} />
+      <Route path={"/admin/media"} component={MediaManagement} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

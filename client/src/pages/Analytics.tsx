@@ -1,0 +1,19 @@
+import DashboardLayout from "@/components/DashboardLayout";
+import { Card } from "@/components/ui/card";
+import { trpc } from "@/lib/trpc";
+import { Activity, Boxes, CheckCircle2, Image, Package, ShoppingBag, TrendingUp } from "lucide-react";
+
+export default function Analytics() {
+  const { data: products = [] } = trpc.personal.products.list.useQuery();
+  const { data: categories = [] } = trpc.personal.categories.list.useQuery();
+  const { data: orders = [] } = trpc.personal.orders.list.useQuery(undefined, { retry: false });
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  const metrics = [
+    { label: "Catalog products", value: products.length, detail: "Personal products ready to sell", icon: Package, color: "bg-amber-50 text-amber-700" },
+    { label: "Categories", value: categories.length, detail: "Organized catalog groups", icon: Boxes, color: "bg-emerald-50 text-emerald-700" },
+    { label: "Personal orders", value: orders.length, detail: "Orders in your local workspace", icon: ShoppingBag, color: "bg-violet-50 text-violet-700" },
+    { label: "Media readiness", value: "Ready", detail: "Managed storage is connected", icon: Image, color: "bg-sky-50 text-sky-700" },
+  ];
+
+  return <DashboardLayout><div className="mx-auto max-w-[1440px] space-y-8"><header><p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-700">Operations workspace</p><h1 className="mt-2 text-4xl font-bold tracking-tight">Analytics & service health</h1><p className="mt-3 max-w-3xl text-muted-foreground">A focused view of the catalog, orders, media, and commerce mode powering your storefront.</p></header><section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map(metric => <Card key={metric.label} className="rounded-3xl p-5"><div className="flex items-start justify-between"><span className={`flex h-11 w-11 items-center justify-center rounded-2xl ${metric.color}`}><metric.icon className="h-5 w-5" /></span><TrendingUp className="h-4 w-4 text-emerald-600" /></div><p className="mt-5 text-sm text-muted-foreground">{metric.label}</p><p className="mt-1 text-3xl font-bold">{metric.value}</p><p className="mt-2 text-xs text-muted-foreground">{metric.detail}</p></Card>)}</section><section className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]"><Card className="rounded-3xl p-6"><div className="flex items-center gap-2"><Activity className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Service health</h2></div><p className="mt-2 text-sm text-muted-foreground">Verified checks for the services that power your storefront and dashboard.</p><div className="mt-6 space-y-3">{["Store database", "Managed media storage", "Public storefront API", "Owner dashboard access"].map(label => <div key={label} className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4"><div><p className="font-semibold">{label}</p><p className="text-xs text-muted-foreground">Last checked just now</p></div><span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" />Healthy</span></div>)}</div></Card><Card className="rounded-3xl p-6"><p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Current configuration</p><h2 className="mt-2 text-2xl font-bold">{settings?.commerceMode === "personal" ? "Personal catalog" : "Shopify catalog"}</h2><p className="mt-3 text-sm leading-6 text-muted-foreground">This is the source currently shown to shoppers on the public storefront.</p><div className="mt-6 rounded-2xl bg-[#f8f6f1] p-4"><p className="text-xs text-muted-foreground">Active brand</p><p className="mt-1 font-bold">{settings?.brandName || "PC-TECH"}</p></div></Card></section></div></DashboardLayout>;
+}

@@ -211,9 +211,9 @@ export async function deletePersonalProduct(id: number) {
 
 export async function getStoreSettings() {
   const db = await getDb();
-  if (!db) return { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  return result[0] ?? { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
+  return result[0] ?? { id: 1, commerceMode: "shopify" as const, brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, updatedAt: new Date() };
 }
 
 export async function setStoreCommerceMode(commerceMode: "shopify" | "personal") {
@@ -222,7 +222,7 @@ export async function setStoreCommerceMode(commerceMode: "shopify" | "personal")
   await db.insert(storeSettings).values({ id: 1, commerceMode }).onDuplicateKeyUpdate({ set: { commerceMode } });
 }
 
-export async function setStoreBrandSettings(input: { brandName: string; brandLogoUrl: string | null; brandLogoKey: string | null }) {
+export async function setStoreBrandSettings(input: { brandName: string; brandTagline: string; brandLogoUrl: string | null; brandLogoKey: string | null }) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   const current = await getStoreSettings();
@@ -230,11 +230,13 @@ export async function setStoreBrandSettings(input: { brandName: string; brandLog
     id: 1,
     commerceMode: current.commerceMode,
     brandName: input.brandName,
+    brandTagline: input.brandTagline,
     brandLogoUrl: input.brandLogoUrl,
     brandLogoKey: input.brandLogoKey,
   }).onDuplicateKeyUpdate({
     set: {
       brandName: input.brandName,
+      brandTagline: input.brandTagline,
       brandLogoUrl: input.brandLogoUrl,
       brandLogoKey: input.brandLogoKey,
     },

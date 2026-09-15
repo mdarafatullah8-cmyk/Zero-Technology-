@@ -43,15 +43,16 @@ const toolGroups = [
     items: [
       { label: "Products", icon: Package, target: "products" },
       { label: "Categories", icon: Boxes, target: "categories" },
-      { label: "Media library", icon: ImageIcon, target: "brand" },
-      { label: "Homepage content", icon: FileText, target: "overview" },
+      { label: "Media library", icon: ImageIcon, target: "/admin/media" },
+      { label: "Homepage content", icon: FileText, target: "/admin/homepage" },
+      { label: "Promotions", icon: Tag, target: "/admin/promotions" },
     ],
   },
   {
     label: "Sales & operations",
     items: [
       { label: "Orders", icon: ShoppingBag, target: "orders" },
-      { label: "Analytics", icon: Activity, target: "overview" },
+      { label: "Analytics", icon: Activity, target: "/admin/analytics" },
       { label: "Notifications", icon: Bell, target: "overview" },
       { label: "Settings", icon: Settings2, target: "storefront" },
     ],
@@ -73,6 +74,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const goToTool = (target: string) => {
     setMobileOpen(false);
+    if (target.startsWith("/")) { setLocation(target); return; }
     if (location !== "/admin") setLocation("/admin");
     window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   };

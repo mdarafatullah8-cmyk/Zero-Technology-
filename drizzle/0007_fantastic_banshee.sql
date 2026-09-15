@@ -1,0 +1,1 @@
+ALTER TABLE `store_settings` ADD `brandTagline` varchar(120) DEFAULT 'Laptop care' NOT NULL;

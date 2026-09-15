@@ -6,10 +6,11 @@ export default function Footer() {
   const [, navigate] = useLocation();
   const { data: settings } = trpc.personal.settings.get.useQuery();
   const brandName = settings?.brandName || "THESWEETLIE";
+  const brandTagline = settings?.brandTagline || "Laptop care";
 
   return (
     <footer className="bg-foreground text-white py-12">
-      <div className="container mx-auto px-4">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand */}
           <div>
@@ -17,7 +18,7 @@ export default function Footer() {
               {settings?.brandLogoUrl ? <img src={settings.brandLogoUrl} alt={`${brandName} logo`} className="h-12 w-12 rounded-xl object-contain" /> : <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-accent-foreground"><Laptop className="h-6 w-6" aria-hidden="true" /></div>}
               <div>
                 <p className="text-lg font-black tracking-tight text-white">{brandName}</p>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">Laptop care</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">{brandTagline}</p>
               </div>
             </div>
             <p className="text-gray-300 text-sm font-semibold mb-2">PC-TECH</p>

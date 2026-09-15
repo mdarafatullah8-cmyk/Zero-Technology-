@@ -180,6 +180,7 @@ export const personalRouter = router({
     updateBrand: adminProcedure
       .input(z.object({
         brandName: z.string().trim().min(1).max(120),
+        brandTagline: z.string().trim().min(1).max(120),
         logoDataUrl: z.string().max(12_000_000).optional(),
       }))
       .mutation(async ({ input }) => {
@@ -199,12 +200,12 @@ export const personalRouter = router({
           brandLogoUrl = current.brandLogoUrl;
           brandLogoKey = current.brandLogoKey;
         }
-        await setStoreBrandSettings({ brandName: input.brandName, brandLogoUrl, brandLogoKey });
+        await setStoreBrandSettings({ brandName: input.brandName, brandTagline: input.brandTagline, brandLogoUrl, brandLogoKey });
         return getStoreSettings();
       }),
     removeBrandLogo: adminProcedure.mutation(async () => {
       const current = await getStoreSettings();
-      await setStoreBrandSettings({ brandName: current.brandName, brandLogoUrl: null, brandLogoKey: null });
+      await setStoreBrandSettings({ brandName: current.brandName, brandTagline: current.brandTagline, brandLogoUrl: null, brandLogoKey: null });
       return getStoreSettings();
     }),
   }),

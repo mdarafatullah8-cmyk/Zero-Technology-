@@ -50,6 +50,13 @@
       "when": 1789478322612,
       "tag": "0006_material_madame_web",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1789480105078,
+      "tag": "0007_fantastic_banshee",
+      "breakpoints": true
     }
   ]
 }

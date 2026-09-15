@@ -15,6 +15,7 @@ export default function Header() {
   const { user } = useAuth();
   const { data: settings } = trpc.personal.settings.get.useQuery();
   const brandName = settings?.brandName || "THESWEETLIE";
+  const brandTagline = settings?.brandTagline || "Laptop care";
 
   const navItems = [
     { label: language === "en" ? "Home" : "হোম", href: "/" },
@@ -26,7 +27,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-border shadow-sm">
-      <div className="container mx-auto px-4 py-4">
+      <div className="w-full px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Brand mark stays self-contained so the shell never depends on an account-hosted image. */}
           <div
@@ -36,7 +37,7 @@ export default function Header() {
             {settings?.brandLogoUrl ? <img src={settings.brandLogoUrl} alt={`${brandName} logo`} className="h-11 w-11 rounded-xl object-contain" /> : <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Laptop className="h-6 w-6" aria-hidden="true" /></div>}
             <div className="hidden leading-tight sm:block">
               <p className="text-base font-black tracking-tight text-primary">{brandName}</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Laptop care</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{brandTagline}</p>
             </div>
           </div>
 
