@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_ROOT="$(git rev-parse --show-toplevel)"
+if [[ "${GITHUB_SYNC_SKIP:-0}" == "1" ]]; then
+  exit 0
+fi
+
+if [[ -x "$PROJECT_ROOT/scripts/sync-to-github.sh" ]]; then
+  "$PROJECT_ROOT/scripts/sync-to-github.sh"
+fi

@@ -18,4 +18,4 @@ This project uses an Express server, tRPC procedures, OAuth callbacks, database 
 
 ## GitHub workflow
 
-The private source repository is `https://github.com/mdarman018/arman-shopify-storefront`. After local changes, run `pnpm check`, `pnpm test`, and `pnpm build`, commit the source, and push `main`. Do not commit `.env` files or injected credentials.
+The private source repository is `https://github.com/mdarman018/arman-shopify-storefront`. The hosted project is configured with the versioned `.githooks/post-commit` hook and `scripts/sync-to-github.sh`: after a hosted project commit, the tracked source is mirrored to the canonical clone, committed as `sync: hosted WebDev checkpoint <commit>`, and pushed to `main`. The sync excludes `.project-config.json`, `.manus-logs`, build output, dependencies, and environment files, and it can be bypassed for maintenance commits with `GITHUB_SYNC_SKIP=1`. Do not commit `.env` files or injected credentials.
