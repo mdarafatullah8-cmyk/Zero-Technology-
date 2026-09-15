@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryCode, generateBarcodeValue, generateCatalogCode, isBarcodeValue, isValidCatalogCode, normalizeCode } from "../client/src/lib/barcode";
+import { categoryCode, generateBarcodeValue, generateCatalogCode, isBarcodeValue, isValidCatalogCode, normalizeCode, productCode } from "../client/src/lib/barcode";
 import { barcodeArtifactPlan, barcodeFileName, barcodeRenderOptions, buildStickerPrintMarkup, stickerPdfSizeMm } from "../client/src/components/BarcodeTools";
 
 describe("catalog SKU and barcode utilities", () => {
@@ -27,6 +27,13 @@ describe("catalog SKU and barcode utilities", () => {
     expect(barcodeArtifactPlan("TSL-LAPTOP-0042-2026").format).toBe("CODE128");
     expect(buildStickerPrintMarkup("CODE", "Laptop <script>", "SKU <b>", "<svg></svg>")).toContain("Laptop script");
     expect(buildStickerPrintMarkup("CODE", "Laptop", "SKU <b>", "<svg></svg>")).toContain("SKU: SKU b");
+  });
+
+  it("uses the product name for pre-save identifiers when available", () => {
+    const date = new Date("2026-04-05T00:00:00.000Z");
+    expect(productCode("65W USB-C Charger", "Accessories")).toBe("65WUSBCCHARGER");
+    expect(generateCatalogCode("Accessories", date, 7, "65W USB-C Charger")).toBe("TSL-65WUSBCCHARGER-0007-2026");
+    expect(generateBarcodeValue("Accessories", date, 8, "65W USB-C Charger")).toBe("TSL-65WUSBCCHARGER-0008-2026");
   });
 
   it("falls back to the general category code", () => {

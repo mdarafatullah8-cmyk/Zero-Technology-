@@ -14,14 +14,19 @@ export function categoryCode(categoryName?: string | null) {
   return token || "GEN";
 }
 
-export function generateCatalogCode(categoryName?: string | null, now = new Date(), random = Math.floor(Math.random() * 9000) + 1000) {
-  const year = now.getFullYear();
-  const sequence = String(random).padStart(4, "0").slice(-4);
-  return `TSL-${categoryCode(categoryName)}-${sequence}-${year}`;
+export function productCode(productName?: string | null, categoryName?: string | null) {
+  const token = (productName ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 16);
+  return token || categoryCode(categoryName);
 }
 
-export function generateBarcodeValue(categoryName?: string | null, now = new Date(), random = Math.floor(Math.random() * 9000) + 1000) {
-  return generateCatalogCode(categoryName, now, random);
+export function generateCatalogCode(categoryName?: string | null, now = new Date(), random = Math.floor(Math.random() * 9000) + 1000, productName?: string | null) {
+  const year = now.getFullYear();
+  const sequence = String(random).padStart(4, "0").slice(-4);
+  return `TSL-${productCode(productName, categoryName)}-${sequence}-${year}`;
+}
+
+export function generateBarcodeValue(categoryName?: string | null, now = new Date(), random = Math.floor(Math.random() * 9000) + 1000, productName?: string | null) {
+  return generateCatalogCode(categoryName, now, random, productName);
 }
 
 export function isBarcodeValue(value: string) {
