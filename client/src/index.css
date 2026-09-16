@@ -180,3 +180,26 @@
     }
   }
 }
+
+
+@keyframes featured-products-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(-50% - 0.5rem), 0, 0); }
+}
+
+.featured-products-track {
+  animation: featured-products-marquee 34s linear infinite;
+  will-change: transform;
+}
+
+.featured-products-marquee:hover .featured-products-track,
+.featured-products-marquee:focus-within .featured-products-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-products-track {
+    animation-play-state: paused;
+    transform: translate3d(0, 0, 0);
+  }
+}
