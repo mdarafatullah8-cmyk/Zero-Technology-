@@ -34,7 +34,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-border shadow-sm">
       <div className="w-full px-4 py-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
           {/* Brand mark stays self-contained so the shell never depends on an account-hosted image. */}
           <div
             className="flex items-center gap-2 cursor-pointer"
@@ -48,11 +48,12 @@ export default function Header() {
           </div>
 
           {/* Right Actions */}
-          <div className="flex items-center gap-4">
+          <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-3 sm:gap-4">
             {/* Search */}
-            <form onSubmit={submitSearch} className="hidden sm:flex items-center gap-2 rounded-lg bg-muted px-3 py-2 transition-colors focus-within:ring-2 focus-within:ring-primary/30">
-              <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
-              <input aria-label={language === "en" ? "Search products" : "পণ্য অনুসন্ধান করুন"} value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={language === "en" ? "Search..." : "অনুসন্ধান..."} className="w-24 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground lg:w-32" />
+            <form onSubmit={submitSearch} className="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-primary/15 bg-gradient-to-r from-white via-primary/[0.03] to-accent/[0.06] px-4 py-2.5 shadow-[0_0_0_1px_rgba(37,99,235,0.04),0_8px_24px_rgba(37,99,235,0.08)] transition-all duration-200 focus-within:border-primary/45 focus-within:shadow-[0_0_0_3px_rgba(37,99,235,0.10),0_10px_30px_rgba(37,99,235,0.16)] sm:px-5 lg:max-w-none">
+              <Search size={20} className="shrink-0 text-primary transition-transform duration-200 group-focus-within:scale-110" aria-hidden="true" />
+              <input aria-label={language === "en" ? "Search products" : "পণ্য অনুসন্ধান করুন"} value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={language === "en" ? "Search laptops, chargers, batteries, accessories..." : "ল্যাপটপ, চার্জার, ব্যাটারি, অ্যাক্সেসরিজ খুঁজুন..."} className="min-w-0 flex-1 bg-transparent text-sm font-medium text-foreground outline-none placeholder:text-muted-foreground sm:text-base" />
+              <button type="submit" className="hidden rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground shadow-sm transition-all hover:bg-primary/90 hover:shadow-md sm:inline-flex">Search</button>
             </form>
 
             {/* User Profile */}
