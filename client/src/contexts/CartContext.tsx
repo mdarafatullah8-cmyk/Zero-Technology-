@@ -49,7 +49,7 @@ function writePersonalItems(items: StoredPersonalItem[]) {
 }
 
 function personalCart(items: StoredPersonalItem[]): Cart {
-  const currencyCode = items[0]?.unitPrice.currencyCode ?? "PLN";
+  const currencyCode = items[0]?.unitPrice.currencyCode ?? "BTD";
   const amount = items.reduce((sum, item) => sum + Number(item.lineTotal.amount), 0).toFixed(2);
   const total = { amount, currencyCode };
   return {

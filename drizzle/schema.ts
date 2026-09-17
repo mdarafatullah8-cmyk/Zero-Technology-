@@ -55,7 +55,7 @@ export const personalProducts = mysqlTable("personal_products", {
   priceUsdCents: int("priceUsdCents"),
   priceBdtCents: int("priceBdtCents"),
   discountCents: int("discountCents").default(0).notNull(),
-  currency: varchar("currency", { length: 3 }).default("PLN").notNull(),
+  currency: varchar("currency", { length: 3 }).default("BTD").notNull(),
   saleType: varchar("saleType", { length: 16 }),
   saleValue: int("saleValue"),
   saleStartsAt: timestamp("saleStartsAt"),

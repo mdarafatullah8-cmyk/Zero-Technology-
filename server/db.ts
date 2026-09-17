@@ -237,7 +237,7 @@ export async function seedDemoProductsForCategories() {
       barcode: identifiers.barcode,
       priceCents: 0,
       discountCents: 0,
-      currency: "PLN",
+      currency: "BTD",
       imageUrl: null,
       galleryJson: JSON.stringify([]),
       categoryId: category.id,
