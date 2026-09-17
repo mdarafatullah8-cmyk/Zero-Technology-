@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
@@ -10,12 +10,18 @@ import { trpc } from "@/lib/trpc";
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [language, setLanguage] = useState<"en" | "bn">("en");
+  const [searchTerm, setSearchTerm] = useState("");
   const [, navigate] = useLocation();
   const { itemCount } = useCart();
   const { user } = useAuth();
   const { data: settings } = trpc.personal.settings.get.useQuery();
   const brandName = settings?.brandName || "THESWEETLIE";
   const brandTagline = settings?.brandTagline || "Laptop care";
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const term = searchTerm.trim();
+    navigate(term ? `/shop?search=${encodeURIComponent(term)}` : "/shop");
+  };
 
   const navItems = [
     { label: language === "en" ? "Home" : "হোম", href: "/" },
@@ -57,12 +63,10 @@ export default function Header() {
           {/* Right Actions */}
           <div className="flex items-center gap-4">
             {/* Search */}
-            <button className="hidden sm:flex items-center gap-2 px-3 py-2 bg-muted rounded-lg hover:bg-muted/80 transition-colors">
-              <Search size={18} className="text-muted-foreground" />
-              <span className="text-sm text-muted-foreground hidden lg:inline">
-                {language === "en" ? "Search..." : "অনুসন্ধান..."}
-              </span>
-            </button>
+            <form onSubmit={submitSearch} className="hidden sm:flex items-center gap-2 rounded-lg bg-muted px-3 py-2 transition-colors focus-within:ring-2 focus-within:ring-primary/30">
+              <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+              <input aria-label={language === "en" ? "Search products" : "পণ্য অনুসন্ধান করুন"} value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={language === "en" ? "Search..." : "অনুসন্ধান..."} className="w-24 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground lg:w-32" />
+            </form>
 
             {/* Language Switcher */}
             <button
