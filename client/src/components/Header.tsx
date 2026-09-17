@@ -47,19 +47,6 @@ export default function Header() {
             </div>
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
-            {navItems.map((item) => (
-              <button
-                key={item.href}
-                onClick={() => navigate(item.href)}
-                className="text-foreground hover:text-primary transition-colors font-medium text-sm"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
           {/* Right Actions */}
           <div className="flex items-center gap-4">
             {/* Search */}
@@ -67,14 +54,6 @@ export default function Header() {
               <Search size={18} className="shrink-0 text-muted-foreground" aria-hidden="true" />
               <input aria-label={language === "en" ? "Search products" : "পণ্য অনুসন্ধান করুন"} value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder={language === "en" ? "Search..." : "অনুসন্ধান..."} className="w-24 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground lg:w-32" />
             </form>
-
-            {/* Language Switcher */}
-            <button
-              onClick={() => setLanguage(language === "en" ? "bn" : "en")}
-              className="px-3 py-2 bg-muted rounded-lg hover:bg-muted/80 transition-colors font-medium text-sm"
-            >
-              {language === "en" ? "বাংলা" : "EN"}
-            </button>
 
             {/* User Profile */}
             <button onClick={() => user?.role === "admin" ? navigate("/admin") : startLogin()} aria-label={user?.role === "admin" ? "Open owner dashboard" : "Sign in"} className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-muted hover:bg-muted/80 transition-colors">
@@ -109,19 +88,21 @@ export default function Header() {
               {language === "en" ? "Book Service" : "সেবা বুক করুন"}
             </Button>
 
-            {/* Mobile Menu Toggle */}
+            {/* Unified navigation menu */}
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg bg-muted hover:bg-muted/80 transition-colors"
+              aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={isMenuOpen}
+              className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted transition-colors hover:bg-muted/80"
             >
               {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
+        {/* Unified navigation menu for desktop and mobile */}
         {isMenuOpen && (
-          <nav className="md:hidden mt-4 pt-4 border-t border-border flex flex-col gap-3">
+          <nav className="absolute right-4 top-[calc(100%-0.5rem)] z-50 mt-2 flex w-64 flex-col gap-1 rounded-2xl border border-border bg-white p-3 shadow-xl sm:right-6 lg:right-8">
             {navItems.map((item) => (
               <button
                 key={item.href}
@@ -129,20 +110,19 @@ export default function Header() {
                   navigate(item.href);
                   setIsMenuOpen(false);
                 }}
-                className="text-foreground hover:text-primary transition-colors font-medium text-sm py-2"
+                className="rounded-xl px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
               >
                 {item.label}
               </button>
             ))}
-            <Button
+            <button
               onClick={() => {
-                navigate("/services");
-                setIsMenuOpen(false);
+                setLanguage(language === "en" ? "bn" : "en");
               }}
-              className="w-full bg-accent hover:bg-accent/90 text-accent-foreground mt-2"
+              className="mt-1 rounded-xl border-t border-border px-4 py-3 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
-              {language === "en" ? "Book Service" : "সেবা বুক করুন"}
-            </Button>
+              {language === "en" ? "বাংলা / Language" : "English / ভাষা"}
+            </button>
           </nav>
         )}
       </div>
