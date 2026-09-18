@@ -153,7 +153,20 @@ export default function AmazonProductEditor({ categories, product, onSaved, onCa
     generatedIdentity.current = identity;
   }, [draftHydrated, title, brand, description, price, categoryId, categories, isEditing, skuManuallyEdited, barcodeManuallyEdited]);
 
-  const mainCategories = useMemo(() => categories.filter(category => category.parentId === null), [categories]);
+  const mainCategoryOrder = ["Laptops & Notebooks", "Chargers & Power", "RAM & SSD Storage", "Displays & Batteries", "Accessories & Peripherals", "Repair Service Parts"];
+  const mainCategories = useMemo(() => {
+    const roots = categories.filter(category => category.parentId === null);
+    const rootIds = new Set(roots.map(category => category.id));
+    const canonicalRoots = categories.filter(category => mainCategoryOrder.includes(category.name) && !rootIds.has(category.id));
+    return [...roots, ...canonicalRoots].sort((a, b) => {
+      const aIndex = mainCategoryOrder.indexOf(a.name);
+      const bIndex = mainCategoryOrder.indexOf(b.name);
+      if (aIndex === -1 && bIndex === -1) return a.name.localeCompare(b.name);
+      if (aIndex === -1) return 1;
+      if (bIndex === -1) return -1;
+      return aIndex - bIndex;
+    });
+  }, [categories]);
   const subcategories = useMemo(() => categories.filter(category => category.parentId === (mainCategoryId ? Number(mainCategoryId) : -1)), [categories, mainCategoryId]);
 
   const uploadMedia = trpc.personal.media.upload.useMutation();
