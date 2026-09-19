@@ -6,6 +6,7 @@ import {
   createPersonalOrder,
   deletePersonalCategory,
   deletePersonalProduct,
+  getPersonalCategoryById,
   getPersonalProductByHandle,
   getPersonalProductBySku,
   getPersonalProductByBarcode,
@@ -111,6 +112,14 @@ const personalOrderInput = z.object({
 
 const categoryPatch = categoryInput.partial();
 const productPatch = productInput.partial();
+
+async function validateCategoryParent(parentId: number | null | undefined, categoryId?: number) {
+  if (parentId == null) return;
+  if (categoryId === parentId) throw new TRPCError({ code: "BAD_REQUEST", message: "A category cannot be its own parent." });
+  const parent = await getPersonalCategoryById(parentId);
+  if (!parent) throw new TRPCError({ code: "BAD_REQUEST", message: "Choose an existing main category as the parent." });
+  if (parent.parentId !== null) throw new TRPCError({ code: "BAD_REQUEST", message: "Subcategories can only be created directly inside a main category." });
+}
 
 const masterOwnerInput = z.object({
   name: z.string().trim().min(1).max(180),
@@ -263,10 +272,16 @@ export const personalRouter = router({
   }),
   categories: router({
     list: publicProcedure.query(() => listPersonalCategories()),
-    create: adminProcedure.input(categoryInput).mutation(({ input }) => createPersonalCategory(input)),
+    create: adminProcedure.input(categoryInput).mutation(async ({ input }) => {
+      await validateCategoryParent(input.parentId);
+      return createPersonalCategory(input);
+    }),
     update: adminProcedure
       .input(z.object({ id: z.number().int().positive(), data: categoryPatch }))
-      .mutation(({ input }) => updatePersonalCategory(input.id, input.data)),
+      .mutation(async ({ input }) => {
+        await validateCategoryParent(input.data.parentId, input.id);
+        return updatePersonalCategory(input.id, input.data);
+      }),
     remove: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
       .mutation(({ input }) => deletePersonalCategory(input.id)),

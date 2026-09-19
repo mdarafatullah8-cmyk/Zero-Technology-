@@ -119,6 +119,13 @@ export async function listPersonalCategories() {
       await db.update(personalCategories).set({ parentId: null }).where(eq(personalCategories.id, category.id));
     }
   }
+  const normalized = await db.select().from(personalCategories);
+  const laptops = normalized.find(category => category.name === "Laptops & Notebooks");
+  for (const category of normalized) {
+    if (category.parentId !== category.id) continue;
+    const parentId = category.name.trim().toLowerCase() === "macbook" && laptops ? laptops.id : null;
+    await db.update(personalCategories).set({ parentId }).where(eq(personalCategories.id, category.id));
+  }
   return db.select().from(personalCategories).orderBy(personalCategories.name);
 }
 

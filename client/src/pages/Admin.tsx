@@ -96,14 +96,11 @@ export default function Admin() {
   }, [categories]);
   const mainCategoryNames = ["Accessories & Peripherals", "Chargers & Power", "Displays & Batteries", "Laptops & Notebooks", "RAM & SSD Storage", "Repair Service Parts"];
   const mainCategoryOptions = useMemo(() => {
-    const seen = new Set<number>();
-    return categoryOptions.filter(category => {
-      const isMain = category.depth === 0 || mainCategoryNames.includes(category.name);
-      if (!isMain || seen.has(category.id)) return false;
-      seen.add(category.id);
-      return true;
-    }).sort((a, b) => mainCategoryNames.indexOf(a.name) - mainCategoryNames.indexOf(b.name));
-  }, [categoryOptions]);
+    return categories
+      .filter(category => category.parentId === null && mainCategoryNames.includes(category.name))
+      .map(category => ({ ...category, depth: 0 }))
+      .sort((a, b) => mainCategoryNames.indexOf(a.name) - mainCategoryNames.indexOf(b.name));
+  }, [categories]);
   const visibleCategoryOptions = useMemo(() => expandedCategoryId === null ? categoryOptions : categoryOptions.filter(category => category.id === expandedCategoryId || category.parentId === expandedCategoryId), [categoryOptions, expandedCategoryId]);
 
   if (authLoading) return <DashboardLayout><div className="p-8">Loading admin access…</div></DashboardLayout>;
