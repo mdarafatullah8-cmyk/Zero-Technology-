@@ -29,7 +29,8 @@ function ProductCard({ product, onAdd, wished, onWish }: { product: CatalogProdu
 }
 
 function ProductGrid({ products, wishlist, onAdd, onWish }: { products: CatalogProduct[]; wishlist: string[]; onAdd: (product: Product) => void; onWish: (id: string) => void }) {
-  return <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">{products.map(product => <ProductCard key={product.id} product={product} onAdd={onAdd} wished={wishlist.includes(product.id)} onWish={() => onWish(product.id)} />)}</div>;
+  const uniqueProducts = Array.from(new Map(products.map(product => [product.id, product])).values());
+  return <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">{uniqueProducts.map(product => <ProductCard key={product.id} product={product} onAdd={onAdd} wished={wishlist.includes(product.id)} onWish={() => onWish(product.id)} />)}</div>;
 }
 
 export default function Shop() {
