@@ -102,6 +102,23 @@ export async function getUserByOpenId(openId: string) {
 export async function listPersonalCategories() {
   const db = await getDb();
   if (!db) return [];
+  const mainCategories = [
+    ["Accessories & Peripherals", "accessories-peripherals"],
+    ["Chargers & Power", "chargers-power"],
+    ["Displays & Batteries", "displays-batteries"],
+    ["Laptops & Notebooks", "laptops-notebooks"],
+    ["RAM & SSD Storage", "ram-ssd-storage"],
+    ["Repair Service Parts", "repair-service-parts"],
+  ] as const;
+  const existing = await db.select().from(personalCategories);
+  for (const [name, slug] of mainCategories) {
+    const category = existing.find(item => item.name === name);
+    if (!category) {
+      await db.insert(personalCategories).values({ name, slug, description: `Main category for ${name}`, parentId: null });
+    } else if (category.parentId !== null) {
+      await db.update(personalCategories).set({ parentId: null }).where(eq(personalCategories.id, category.id));
+    }
+  }
   return db.select().from(personalCategories).orderBy(personalCategories.name);
 }
 
