@@ -149,6 +149,19 @@ export async function ensureUniquePersonalCodes(values: { sku?: string | null; b
   }
 }
 
+async function resolveUniqueProductHandle(handle: string, ignoreId?: number) {
+  const base = handle.trim().toLowerCase();
+  let candidate = base;
+  let suffix = 2;
+  while (true) {
+    const existing = await getPersonalProductByHandle(candidate);
+    if (!existing || existing.id === ignoreId) return candidate;
+    const suffixText = `-${suffix}`;
+    candidate = `${base.slice(0, Math.max(1, 180 - suffixText.length))}${suffixText}`;
+    suffix += 1;
+  }
+}
+
 function normalizeProduct(input: ProductInput) {
   const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
   return {
@@ -328,15 +341,16 @@ export const personalRouter = router({
       .query(({ input }) => getPersonalProductByHandle(input.handle)),
     create: adminProcedure.input(productInput).mutation(async ({ input }) => {
       const generated = (input.autoGenerateCodes || !input.sku || !input.barcode) ? await generateUniquePersonalIdentifiers(input.categoryId) : { sku: input.sku, barcode: input.barcode };
-      const completeInput = { ...input, sku: input.autoGenerateCodes ? generated.sku : (input.sku || generated.sku), barcode: input.autoGenerateCodes ? generated.barcode : (input.barcode || generated.barcode) };
+      const completeInput = { ...input, handle: await resolveUniqueProductHandle(input.handle), sku: input.autoGenerateCodes ? generated.sku : (input.sku || generated.sku), barcode: input.autoGenerateCodes ? generated.barcode : (input.barcode || generated.barcode) };
       await ensureUniquePersonalCodes(completeInput, getPersonalProductBySku, getPersonalProductByBarcode);
       return createPersonalProduct(normalizeProduct(completeInput));
     }),
     update: adminProcedure
       .input(z.object({ id: z.number().int().positive(), data: productPatch }))
       .mutation(async ({ input }) => {
-        await ensureUniquePersonalCodes(input.data, getPersonalProductBySku, getPersonalProductByBarcode, input.id);
-        return updatePersonalProduct(input.id, normalizeProductPatch(input.data));
+        const data = input.data.handle ? { ...input.data, handle: await resolveUniqueProductHandle(input.data.handle, input.id) } : input.data;
+        await ensureUniquePersonalCodes(data, getPersonalProductBySku, getPersonalProductByBarcode, input.id);
+        return updatePersonalProduct(input.id, normalizeProductPatch(data));
       }),
     bulkGenerateCodes: adminProcedure
       .input(z.object({ ids: z.array(z.number().int().positive()).min(1).max(200), overwriteExisting: z.boolean().default(false) }))
