@@ -136,6 +136,13 @@ export async function getPersonalCategoryById(id: number) {
   return result[0];
 }
 
+export async function getPersonalCategoryBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(personalCategories).where(eq(personalCategories.slug, slug)).limit(1);
+  return result[0];
+}
+
 export async function getPersonalProductBySku(sku: string) {
   const db = await getDb();
   if (!db) return undefined;

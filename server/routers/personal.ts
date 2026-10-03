@@ -7,6 +7,7 @@ import {
   deletePersonalCategory,
   deletePersonalProduct,
   getPersonalCategoryById,
+  getPersonalCategoryBySlug,
   getPersonalProductByHandle,
   getPersonalProductBySku,
   getPersonalProductByBarcode,
@@ -119,6 +120,19 @@ async function validateCategoryParent(parentId: number | null | undefined, categ
   const parent = await getPersonalCategoryById(parentId);
   if (!parent) throw new TRPCError({ code: "BAD_REQUEST", message: "Choose an existing main category as the parent." });
   if (parent.parentId !== null) throw new TRPCError({ code: "BAD_REQUEST", message: "Subcategories can only be created directly inside a main category." });
+}
+
+async function resolveUniqueCategorySlug(slug: string, ignoreId?: number) {
+  const base = slug.trim().toLowerCase();
+  let candidate = base;
+  let suffix = 2;
+  while (true) {
+    const existing = await getPersonalCategoryBySlug(candidate);
+    if (!existing || existing.id === ignoreId) return candidate;
+    const suffixText = `-${suffix}`;
+    candidate = `${base.slice(0, Math.max(1, 160 - suffixText.length))}${suffixText}`;
+    suffix += 1;
+  }
 }
 
 const masterOwnerInput = z.object({
@@ -287,13 +301,14 @@ export const personalRouter = router({
     list: publicProcedure.query(() => listPersonalCategories()),
     create: adminProcedure.input(categoryInput).mutation(async ({ input }) => {
       await validateCategoryParent(input.parentId);
-      return createPersonalCategory(input);
+      return createPersonalCategory({ ...input, slug: await resolveUniqueCategorySlug(input.slug) });
     }),
     update: adminProcedure
       .input(z.object({ id: z.number().int().positive(), data: categoryPatch }))
       .mutation(async ({ input }) => {
         await validateCategoryParent(input.data.parentId, input.id);
-        return updatePersonalCategory(input.id, input.data);
+        const data = input.data.slug ? { ...input.data, slug: await resolveUniqueCategorySlug(input.data.slug, input.id) } : input.data;
+        return updatePersonalCategory(input.id, data);
       }),
     remove: adminProcedure
       .input(z.object({ id: z.number().int().positive() }))
