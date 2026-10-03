@@ -71,6 +71,13 @@
       "when": 1789642637988,
       "tag": "0009_abandoned_cerebro",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1791069734854,
+      "tag": "0010_swift_talos",
+      "breakpoints": true
     }
   ]
 }

@@ -61,7 +61,7 @@ export default function Header() {
             className="flex items-center gap-2 cursor-pointer"
             onClick={() => navigate("/")}
           >
-            {settings?.brandLogoUrl ? <img src={settings.brandLogoUrl} alt={`${brandName} logo`} className="h-11 w-11 rounded-xl object-contain" /> : <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Laptop className="h-6 w-6" aria-hidden="true" /></div>}
+            {settings?.brandLogoUrl ? <img src={settings.brandLogoUrl} alt={`${brandName} logo`} className="h-11 w-11 rounded-xl object-contain" style={{ transform: `scale(${(settings.brandLogoScale ?? 100) / 100})` }} /> : <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm"><Laptop className="h-6 w-6" aria-hidden="true" /></div>}
             <div className="hidden leading-tight sm:block">
               <p className="text-base font-black tracking-tight text-primary">{brandName}</p>
               <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{brandTagline}</p>

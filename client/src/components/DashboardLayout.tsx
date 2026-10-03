@@ -101,7 +101,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <header className="sticky top-0 z-50 flex h-[74px] items-center gap-4 border-b border-black/10 bg-[#fdfcf9]/95 px-4 backdrop-blur md:px-8">
       <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open dashboard navigation"><Menu className="h-5 w-5" /></Button>
       <button type="button" onClick={() => goToTool("overview")} className="flex min-w-[190px] items-center gap-3 text-left">
-        {brandLogo ? <img src={brandLogo} alt={`${brandName} logo`} className="h-10 w-10 rounded-lg object-contain" /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-black text-white"><Store className="h-5 w-5" /></div>}
+        {brandLogo ? <img src={brandLogo} alt={`${brandName} logo`} className="h-10 w-10 rounded-lg object-contain" style={{ transform: `scale(${(settings?.brandLogoScale ?? 100) / 100})` }} /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-black text-white"><Store className="h-5 w-5" /></div>}
         <span className="hidden text-lg font-bold tracking-tight sm:block">{brandName}</span>
       </button>
       <div className="hidden items-center gap-2 text-sm text-muted-foreground lg:flex"><span>Dashboard</span><ChevronRight className="h-4 w-4" /><span className="font-semibold text-foreground">Control center</span></div>

@@ -241,6 +241,7 @@ export const personalRouter = router({
         brandName: z.string().trim().min(1).max(120),
         brandTagline: z.string().trim().min(1).max(120),
         logoDataUrl: z.string().max(12_000_000).optional(),
+        brandLogoScale: z.number().int().min(60).max(180).default(100),
       }))
       .mutation(async ({ input }) => {
         let brandLogoUrl: string | null = null;
@@ -259,12 +260,12 @@ export const personalRouter = router({
           brandLogoUrl = current.brandLogoUrl;
           brandLogoKey = current.brandLogoKey;
         }
-        await setStoreBrandSettings({ brandName: input.brandName, brandTagline: input.brandTagline, brandLogoUrl, brandLogoKey });
+        await setStoreBrandSettings({ brandName: input.brandName, brandTagline: input.brandTagline, brandLogoUrl, brandLogoKey, brandLogoScale: input.brandLogoScale });
         return getStoreSettings();
       }),
     removeBrandLogo: adminProcedure.mutation(async () => {
       const current = await getStoreSettings();
-      await setStoreBrandSettings({ brandName: current.brandName, brandTagline: current.brandTagline, brandLogoUrl: null, brandLogoKey: null });
+      await setStoreBrandSettings({ brandName: current.brandName, brandTagline: current.brandTagline, brandLogoUrl: null, brandLogoKey: null, brandLogoScale: current.brandLogoScale });
       return getStoreSettings();
     }),
     masterOwner: router({

@@ -304,9 +304,10 @@ export async function getStoreSettings() {
   const db = await getDb();
   const shopifyConfigured = Boolean(ENV.shopifyStoreDomain && ENV.shopifyStorefrontApiAccessToken);
   const defaultCommerceMode = shopifyConfigured ? "shopify" : "personal";
-  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  if (!settings.brandLogoScale) return { ...settings, brandLogoScale: 100 };
   return !shopifyConfigured && settings.commerceMode === "shopify" ? { ...settings, commerceMode: "personal" as const } : settings;
 }
 
@@ -316,7 +317,7 @@ export async function setStoreCommerceMode(commerceMode: "shopify" | "personal")
   await db.insert(storeSettings).values({ id: 1, commerceMode }).onDuplicateKeyUpdate({ set: { commerceMode } });
 }
 
-export async function setStoreBrandSettings(input: { brandName: string; brandTagline: string; brandLogoUrl: string | null; brandLogoKey: string | null }) {
+export async function setStoreBrandSettings(input: { brandName: string; brandTagline: string; brandLogoUrl: string | null; brandLogoKey: string | null; brandLogoScale: number }) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   const current = await getStoreSettings();
@@ -327,12 +328,14 @@ export async function setStoreBrandSettings(input: { brandName: string; brandTag
     brandTagline: input.brandTagline,
     brandLogoUrl: input.brandLogoUrl,
     brandLogoKey: input.brandLogoKey,
+    brandLogoScale: input.brandLogoScale,
   }).onDuplicateKeyUpdate({
     set: {
       brandName: input.brandName,
       brandTagline: input.brandTagline,
       brandLogoUrl: input.brandLogoUrl,
       brandLogoKey: input.brandLogoKey,
+      brandLogoScale: input.brandLogoScale,
     },
   });
 }
@@ -348,6 +351,7 @@ export async function setMasterOwnerSettings(input: { name: string; email: strin
     brandTagline: current.brandTagline,
     brandLogoUrl: current.brandLogoUrl,
     brandLogoKey: current.brandLogoKey,
+    brandLogoScale: current.brandLogoScale,
     masterOwnerName: input.name,
     masterOwnerEmail: input.email,
     ...(input.passwordHash ? { masterOwnerPasswordHash: input.passwordHash } : {}),

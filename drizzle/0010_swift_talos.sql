@@ -1,0 +1,1 @@
+ALTER TABLE `store_settings` ADD `brandLogoScale` int DEFAULT 100 NOT NULL;

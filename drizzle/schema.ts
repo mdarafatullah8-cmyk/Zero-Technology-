@@ -89,6 +89,7 @@ export const storeSettings = mysqlTable("store_settings", {
   brandTagline: varchar("brandTagline", { length: 120 }).default("Laptop care").notNull(),
   brandLogoUrl: text("brandLogoUrl"),
   brandLogoKey: varchar("brandLogoKey", { length: 500 }),
+  brandLogoScale: int("brandLogoScale").default(100).notNull(),
   masterOwnerName: varchar("masterOwnerName", { length: 180 }),
   masterOwnerEmail: varchar("masterOwnerEmail", { length: 320 }),
   masterOwnerPasswordHash: varchar("masterOwnerPasswordHash", { length: 255 }),
