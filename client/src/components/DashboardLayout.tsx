@@ -24,7 +24,7 @@ import {
   Tag,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
 import { Button } from "./ui/button";
@@ -68,6 +68,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mobileOpen, setMobileOpen] = useState(false);
   const [location, setLocation] = useLocation();
   const [search, setSearch] = useState("");
+  const [activeTool, setActiveTool] = useState(() => window.location.hash.replace(/^#tool=/, "") || "overview");
+
+  useEffect(() => {
+    const syncActiveTool = () => setActiveTool(window.location.hash.replace(/^#tool=/, "") || "overview");
+    window.addEventListener("hashchange", syncActiveTool);
+    return () => window.removeEventListener("hashchange", syncActiveTool);
+  }, []);
 
   if (loading) return <DashboardLayoutSkeleton />;
   if (!user) {
@@ -77,8 +84,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const goToTool = (target: string) => {
     setMobileOpen(false);
     if (target.startsWith("/")) { setLocation(target); return; }
-    if (location !== "/admin") setLocation("/admin");
-    window.setTimeout(() => document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    if (location.split("?")[0] !== "/admin") setLocation("/admin");
+    const nextHash = target === "overview" ? "" : `tool=${target}`;
+    if (window.location.hash === (nextHash ? `#${nextHash}` : "")) {
+      setActiveTool(target);
+    } else {
+      window.location.hash = nextHash;
+    }
   };
 
   const visibleGroups = toolGroups.map(group => ({ ...group, items: group.items.filter(item => item.label.toLowerCase().includes(search.toLowerCase())) })).filter(group => group.items.length > 0);
@@ -94,7 +106,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </button>
       <div className="hidden items-center gap-2 text-sm text-muted-foreground lg:flex"><span>Dashboard</span><ChevronRight className="h-4 w-4" /><span className="font-semibold text-foreground">Control center</span></div>
       <div className="relative ml-auto hidden w-full max-w-xl md:block"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search dashboard tools..." className="h-10 rounded-xl border-black/10 bg-white pl-9" /></div>
-      {location !== "/admin" && <Button variant="outline" className="hidden rounded-xl border-black/10 bg-white sm:flex" onClick={() => setLocation("/admin")}><ArrowLeft className="mr-2 h-4 w-4" />Back to dashboard</Button>}
+      {location.split("?")[0] !== "/admin" && <Button variant="outline" className="hidden rounded-xl border-black/10 bg-white sm:flex" onClick={() => setLocation("/admin")}><ArrowLeft className="mr-2 h-4 w-4" />Back to dashboard</Button>}
       <Button variant="outline" className="hidden rounded-xl border-black/10 bg-white sm:flex" onClick={() => window.open("/", "_blank")}><Home className="mr-2 h-4 w-4" />Live preview</Button>
       <Button variant="ghost" size="icon" className="rounded-xl" aria-label="Notifications"><Bell className="h-5 w-5" /></Button>
       <button type="button" className="hidden items-center gap-2 rounded-xl px-2 py-1.5 text-left hover:bg-black/5 sm:flex" onClick={logout}><CircleUserRound className="h-5 w-5" /><span className="hidden max-w-28 truncate text-sm font-medium lg:block">{user.name || user.email}</span></button>
@@ -102,7 +114,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="flex">
       <aside className={`${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"} ${collapsed ? "md:w-[76px]" : "md:w-[270px]"} fixed inset-y-[74px] left-0 z-40 w-[290px] overflow-y-auto border-r border-black/10 bg-[#fbfaf7] p-4 transition-all md:sticky md:top-[74px] md:h-[calc(100vh-74px)] md:shrink-0`}>
         <div className="mb-5 flex items-center justify-between"><p className={`${collapsed ? "md:hidden" : ""} px-2 text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground`}>All tools</p><Button variant="ghost" size="icon" className="hidden md:flex" onClick={() => setCollapsed(value => !value)} aria-label="Toggle sidebar">{collapsed ? <ChevronRight className="h-4 w-4" /> : <PanelLeft className="h-4 w-4" />}</Button><Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(false)} aria-label="Close sidebar"><X className="h-4 w-4" /></Button></div>
-        {visibleGroups.map(group => <div key={group.label} className="mb-6"><p className={`${collapsed ? "md:hidden" : ""} px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground`}>{group.label}</p><div className="space-y-1">{group.items.map(item => <button key={item.label} type="button" onClick={() => goToTool(item.target)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-black/5 ${collapsed ? "md:justify-center md:px-2" : ""}`} title={collapsed ? item.label : undefined}><item.icon className="h-4 w-4 shrink-0 text-muted-foreground" /><span className={collapsed ? "md:hidden" : ""}>{item.label}</span></button>)}</div></div>)}
+        {visibleGroups.map(group => <div key={group.label} className="mb-6"><p className={`${collapsed ? "md:hidden" : ""} px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground`}>{group.label}</p><div className="space-y-1">{group.items.map(item => <button key={item.label} type="button" onClick={() => goToTool(item.target)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-black/5 ${activeTool === item.target ? "bg-black text-white hover:bg-black" : ""} ${collapsed ? "md:justify-center md:px-2" : ""}`} title={collapsed ? item.label : undefined}><item.icon className={`h-4 w-4 shrink-0 ${activeTool === item.target ? "text-white" : "text-muted-foreground"}`} /><span className={collapsed ? "md:hidden" : ""}>{item.label}</span></button>)}</div></div>)}
         <div className={`${collapsed ? "md:hidden" : ""} mt-auto rounded-2xl border border-emerald-200 bg-emerald-50 p-4`}><div className="flex items-center gap-2 text-sm font-semibold text-emerald-800"><span className="h-2 w-2 rounded-full bg-emerald-500" />All systems healthy</div><p className="mt-2 text-xs leading-5 text-emerald-700">Store data, media, and checkout services are ready.</p></div>
         <button type="button" onClick={logout} className={`${collapsed ? "md:justify-center md:px-2" : ""} mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-red-50 hover:text-red-700`} title={collapsed ? "Sign out" : undefined}><LogOut className="h-4 w-4" /><span className={collapsed ? "md:hidden" : ""}>Sign out</span></button>
       </aside>
