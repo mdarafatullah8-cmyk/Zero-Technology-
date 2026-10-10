@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getStoreSettings: vi.fn(),
   setStoreCommerceMode: vi.fn(),
+  setStoreBrandLogo: vi.fn(),
+  updateStoreBrandLogo: vi.fn(),
+  removeStoreBrandLogo: vi.fn(),
+  updateStoreBranding: vi.fn(),
   createPersonalCategory: vi.fn(),
   createPersonalProduct: vi.fn(),
   createPersonalOrder: vi.fn(),
@@ -39,5 +43,12 @@ describe("storefront mode behavior", () => {
     await caller.personal.settings.setMode({ commerceMode: "personal" });
     expect(mocks.setStoreCommerceMode).toHaveBeenCalledWith("personal");
     await expect(caller.personal.settings.get()).resolves.toMatchObject({ commerceMode: "personal" });
+  });
+
+  it("keeps brand-logo controls owner-only and persists visibility metadata", async () => {
+    await expect(appRouter.createCaller(anonymousContext).personal.settings.brandLogo.remove()).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const caller = appRouter.createCaller({ ...anonymousContext, user: owner });
+    await caller.personal.settings.brandLogo.update({ alt: "PC-TECH logo", visible: false });
+    expect(mocks.updateStoreBrandLogo).toHaveBeenCalledWith({ brandLogoAlt: "PC-TECH logo", brandLogoVisible: 0 });
   });
 });

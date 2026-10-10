@@ -22,7 +22,8 @@ import ReturnPolicy from "./pages/ReturnPolicy";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import ProductDetail from "./pages/ProductDetail";
-import Admin from "./pages/Admin";
+import Admin from "@/pages/Admin";
+import SiteMetadata from "./components/SiteMetadata";
 
 function Router() {
   return (
@@ -59,6 +60,7 @@ function App() {
         <ThemeProvider defaultTheme="light">
           <TooltipProvider>
             <Toaster />
+            <SiteMetadata />
             <Router />
           </TooltipProvider>
         </ThemeProvider>

@@ -26,6 +26,9 @@ import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
+import { trpc } from "@/lib/trpc";
+
+const FALLBACK_LOGO = "/manus-storage/arman-logo_396ef978.png";
 
 const menuItems = [
   { icon: LayoutDashboard, label: "Store overview", path: "/admin" },
@@ -106,6 +109,7 @@ function DashboardLayoutContent({
   setSidebarWidth,
 }: DashboardLayoutContentProps) {
   const { user, logout } = useAuth();
+  const { data: settings } = trpc.personal.settings.get.useQuery();
   const [location, setLocation] = useLocation();
   const { state, toggleSidebar } = useSidebar();
   const isCollapsed = state === "collapsed";
@@ -169,9 +173,7 @@ function DashboardLayoutContent({
               </button>
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-semibold tracking-tight truncate">
-                    Navigation
-                  </span>
+                  {settings?.brandLogoVisible !== 0 ? <img src={settings?.brandLogoUrl || FALLBACK_LOGO} alt={settings?.brandLogoAlt || "TSL logo"} className="max-h-8 max-w-[130px] object-contain" /> : <span className="font-black tracking-[0.18em] text-primary">TSL</span>}
                 </div>
               ) : null}
             </div>

@@ -12,6 +12,8 @@ import {
   generateUniquePersonalIdentifiers,
   generatePersonalProductCodesForIds,
   getStoreSettings,
+  removeStoreBrandLogo,
+  setStoreBrandLogo,
   listPersonalCategories,
   listPersonalProducts,
   setStoreCommerceMode,
@@ -19,6 +21,8 @@ import {
   updatePersonalProduct,
   listPersonalOrders,
   updatePersonalOrderStatus,
+  updateStoreBrandLogo,
+  updateStoreBranding,
 } from "../db";
 import { adminProcedure, publicProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
@@ -176,6 +180,37 @@ export const personalRouter = router({
     setMode: adminProcedure
       .input(z.object({ commerceMode: z.enum(["shopify", "personal"]) }))
       .mutation(({ input }) => setStoreCommerceMode(input.commerceMode)),
+    brandLogo: router({
+      upload: adminProcedure.input(z.object({
+        fileName: z.string().trim().min(1).max(180),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]),
+        dataBase64: z.string().min(100).max(12_000_000),
+        alt: z.string().trim().max(255).optional(),
+      })).mutation(async ({ input, ctx }) => {
+        const safeName = input.fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const uploaded = await storagePut(`store-branding/${ctx.user.id}/${Date.now()}-${safeName}`, Buffer.from(input.dataBase64, "base64"), input.contentType);
+        await setStoreBrandLogo({ brandLogoUrl: uploaded.url, brandLogoKey: uploaded.key, brandLogoAlt: input.alt?.trim() || "TSL logo", brandLogoVisible: 1 });
+        return uploaded;
+      }),
+      update: adminProcedure.input(z.object({ alt: z.string().trim().max(255), visible: z.boolean() })).mutation(({ input }) => updateStoreBrandLogo({ brandLogoAlt: input.alt || "TSL logo", brandLogoVisible: input.visible ? 1 : 0 })),
+      remove: adminProcedure.mutation(() => removeStoreBrandLogo()),
+    }),
+    branding: router({
+      update: adminProcedure.input(z.object({ siteTitle: z.string().trim().min(1).max(255) })).mutation(({ input }) => updateStoreBranding({ siteTitle: input.siteTitle })),
+      upload: adminProcedure.input(z.object({
+        assetType: z.enum(["favicon", "appIcon192", "appIcon512"]),
+        fileName: z.string().trim().min(1).max(180),
+        contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"]),
+        dataBase64: z.string().min(100).max(12_000_000),
+      })).mutation(async ({ input, ctx }) => {
+        const safeName = input.fileName.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const uploaded = await storagePut(`store-branding/${ctx.user.id}/${input.assetType}-${Date.now()}-${safeName}`, Buffer.from(input.dataBase64, "base64"), input.contentType);
+        const urlField = input.assetType === "favicon" ? "faviconUrl" : input.assetType === "appIcon192" ? "appIcon192Url" : "appIcon512Url";
+        const keyField = input.assetType === "favicon" ? "faviconKey" : input.assetType === "appIcon192" ? "appIcon192Key" : "appIcon512Key";
+        await updateStoreBranding({ [urlField]: uploaded.url, [keyField]: uploaded.key });
+        return uploaded;
+      }),
+    }),
   }),
   categories: router({
     list: publicProcedure.query(() => listPersonalCategories()),

@@ -5,6 +5,9 @@ import { startLogin } from "@/const";
 import { Button } from "@/components/ui/button";
 import { Menu, X, ShoppingCart, User, Search, Store } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
+import { trpc } from "@/lib/trpc";
+
+const FALLBACK_LOGO = "/manus-storage/arman-logo_396ef978.png";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -12,6 +15,9 @@ export default function Header() {
   const [, navigate] = useLocation();
   const { itemCount } = useCart();
   const { user } = useAuth();
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  const logoVisible = settings?.brandLogoVisible !== 0;
+  const logoSrc = settings?.brandLogoUrl || FALLBACK_LOGO;
 
   const navItems = [
     { label: language === "en" ? "Home" : "হোম", href: "/" },
@@ -30,11 +36,7 @@ export default function Header() {
             className="flex items-center gap-2 cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <img
-              src="/manus-storage/arman-logo_396ef978.png"
-              alt="THESWEETLIE Logo"
-              className="h-12 w-auto"
-            />
+            {logoVisible ? <img src={logoSrc} alt={settings?.brandLogoAlt || "TSL Logo"} className="h-12 w-auto" /> : <span className="text-xl font-black tracking-[0.18em] text-primary">TSL</span>}
           </div>
 
           {/* Desktop Navigation */}

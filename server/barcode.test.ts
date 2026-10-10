@@ -27,6 +27,7 @@ describe("catalog SKU and barcode utilities", () => {
     expect(barcodeArtifactPlan("TSL-LAPTOP-0042-2026").format).toBe("CODE128");
     expect(buildStickerPrintMarkup("CODE", "Laptop <script>", "SKU <b>", "<svg></svg>")).toContain("Laptop script");
     expect(buildStickerPrintMarkup("CODE", "Laptop", "SKU <b>", "<svg></svg>")).toContain("SKU: SKU b");
+    expect(buildStickerPrintMarkup("CODE", "Laptop", "SKU", "<svg></svg>", { url: "/manus-storage/brand.png", alt: "TSL logo" })).toContain('class="logo"');
   });
 
   it("falls back to the general category code", () => {

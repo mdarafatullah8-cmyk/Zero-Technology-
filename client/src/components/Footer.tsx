@@ -1,8 +1,14 @@
 import { useLocation } from "wouter";
 import { Facebook, Instagram, Youtube, MessageCircle } from "lucide-react";
+import { trpc } from "@/lib/trpc";
+
+const FALLBACK_LOGO = "/manus-storage/arman-logo_396ef978.png";
 
 export default function Footer() {
   const [, navigate] = useLocation();
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  const logoVisible = settings?.brandLogoVisible !== 0;
+  const logoSrc = settings?.brandLogoUrl || FALLBACK_LOGO;
 
   return (
     <footer className="bg-foreground text-white py-12">
@@ -11,11 +17,7 @@ export default function Footer() {
           {/* Brand */}
           <div>
             <div className="mb-4">
-              <img
-                src="/manus-storage/arman-logo_396ef978.png"
-                alt="PC-TECH Logo"
-                className="h-16 w-auto mb-3"
-              />
+              {logoVisible ? <img src={logoSrc} alt={settings?.brandLogoAlt || "TSL Logo"} className="h-16 w-auto mb-3" /> : <p className="mb-3 text-2xl font-black tracking-[0.18em] text-accent">TSL</p>}
             </div>
             <p className="text-gray-300 text-sm font-semibold mb-2">PC-TECH</p>
             <p className="text-gray-300 text-sm">

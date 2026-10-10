@@ -85,6 +85,17 @@ export type InsertPersonalProduct = typeof personalProducts.$inferInsert;
 export const storeSettings = mysqlTable("store_settings", {
   id: int("id").primaryKey().default(1),
   commerceMode: mysqlEnum("commerceMode", ["shopify", "personal"]).default("shopify").notNull(),
+  brandLogoUrl: text("brandLogoUrl"),
+  brandLogoKey: varchar("brandLogoKey", { length: 500 }),
+  brandLogoAlt: varchar("brandLogoAlt", { length: 255 }),
+  brandLogoVisible: int("brandLogoVisible").default(1).notNull(),
+  siteTitle: varchar("siteTitle", { length: 255 }),
+  faviconUrl: text("faviconUrl"),
+  faviconKey: varchar("faviconKey", { length: 500 }),
+  appIcon192Url: text("appIcon192Url"),
+  appIcon192Key: varchar("appIcon192Key", { length: 500 }),
+  appIcon512Url: text("appIcon512Url"),
+  appIcon512Key: varchar("appIcon512Key", { length: 500 }),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
