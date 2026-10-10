@@ -20,6 +20,7 @@ import {
   seedDemoProductsForCategories,
   setMasterOwnerSettings,
   setSecondMasterOwnerSettings,
+  setHomepageHeroMedia,
   setStoreCommerceMode,
   updatePersonalCategory,
   updatePersonalProduct,
@@ -280,6 +281,19 @@ export const personalRouter = router({
       await setStoreBrandSettings({ brandName: current.brandName, brandTagline: current.brandTagline, brandLogoUrl: null, brandLogoKey: null, brandLogoScale: current.brandLogoScale });
       return getStoreSettings();
     }),
+    setHeroMedia: adminProcedure.input(z.object({
+      url: z.string().trim().min(1).max(2000),
+      key: z.string().trim().min(1).max(500),
+      type: z.enum(["image", "video"]),
+      name: z.string().trim().min(1).max(180),
+    })).mutation(async ({ input }) => {
+      await setHomepageHeroMedia(input);
+      return getStoreSettings();
+    }),
+    removeHeroMedia: adminProcedure.mutation(async () => {
+      await setHomepageHeroMedia({ url: null, key: null, type: null, name: null });
+      return getStoreSettings();
+    }),
     masterOwner: router({
       get: adminProcedure.query(async ({ ctx }) => {
         const settings = await getStoreSettings();
@@ -372,7 +386,7 @@ export const personalRouter = router({
   media: router({
     upload: adminProcedure.input(z.object({
       fileName: z.string().trim().min(1).max(180),
-      contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/webm", "video/quicktime"]),
+      contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml", "video/mp4", "video/webm", "video/quicktime"]),
       dataBase64: z.string().min(100).max(30_000_000),
     })).mutation(async ({ input, ctx }) => {
       const safeName = input.fileName.replace(/[^a-zA-Z0-9._-]/g, "-");

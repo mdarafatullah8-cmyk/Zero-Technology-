@@ -6,9 +6,11 @@ import ShopByCategory from "@/components/ShopByCategory";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { CheckCircle, Zap, Shield, Users, Laptop, Sparkles } from "lucide-react";
+import { trpc } from "@/lib/trpc";
 
 export default function Home() {
   const [, navigate] = useLocation();
+  const { data: settings } = trpc.personal.settings.get.useQuery();
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
 
@@ -66,7 +68,7 @@ export default function Home() {
                   perspective: "1000px",
                 }}
               >
-                <div
+                {settings?.homepageHeroMediaUrl ? settings.homepageHeroMediaType === "video" ? <video src={settings.homepageHeroMediaUrl} className="absolute inset-0 h-full w-full object-cover" autoPlay muted loop playsInline controls aria-label={settings.homepageHeroMediaName ?? "Homepage hero video"} /> : <img src={settings.homepageHeroMediaUrl} alt={settings.homepageHeroMediaName ?? "Homepage hero visual"} className="absolute inset-0 h-full w-full object-cover" /> : <div
                   className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(59,130,246,0.38),transparent_34%),linear-gradient(135deg,#0f172a,#1e3a8a_56%,#f97316)] transition-transform duration-300 ease-out"
                   style={{
                     transform: isHovering
@@ -90,7 +92,7 @@ export default function Home() {
                     <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-200">PC-TECH</p>
                     <p className="mt-1 text-2xl font-black tracking-tight">Built to perform.</p>
                   </div>
-                </div>
+                </div>}
               </div>
             </div>
           </div>

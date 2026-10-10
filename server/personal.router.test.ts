@@ -32,6 +32,11 @@ describe("personal catalog authorization", () => {
     await expect(caller.personal.settings.updateBrand({ brandName: "Unauthorized Brand" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("blocks regular users from changing homepage hero media", async () => {
+    const caller = appRouter.createCaller(contextFor("user"));
+    await expect(caller.personal.settings.setHeroMedia({ url: "/manus-storage/media-library/hero.gif", key: "media-library/hero.gif", type: "image", name: "hero.gif" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
   it("rejects unsupported brand logo data before storage upload", async () => {
     const caller = appRouter.createCaller(contextFor("admin"));
     await expect(caller.personal.settings.updateBrand({ brandName: "PC-TECH", logoDataUrl: "data:text/plain;base64,SGVsbG8=" })).rejects.toMatchObject({ code: "BAD_REQUEST" });

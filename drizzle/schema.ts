@@ -100,6 +100,10 @@ export const storeSettings = mysqlTable("store_settings", {
   secondMasterOwnerPasswordHash: varchar("secondMasterOwnerPasswordHash", { length: 255 }),
   secondMasterOwnerConfiguredAt: timestamp("secondMasterOwnerConfiguredAt"),
   secondMasterOwnerUpdatedByOpenId: varchar("secondMasterOwnerUpdatedByOpenId", { length: 64 }),
+  homepageHeroMediaUrl: text("homepageHeroMediaUrl"),
+  homepageHeroMediaKey: varchar("homepageHeroMediaKey", { length: 500 }),
+  homepageHeroMediaType: varchar("homepageHeroMediaType", { length: 20 }),
+  homepageHeroMediaName: varchar("homepageHeroMediaName", { length: 180 }),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 

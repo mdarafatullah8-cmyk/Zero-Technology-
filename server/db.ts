@@ -304,9 +304,9 @@ export async function getStoreSettings() {
   const db = await getDb();
   const shopifyConfigured = Boolean(ENV.shopifyStoreDomain && ENV.shopifyStorefrontApiAccessToken);
   const defaultCommerceMode = shopifyConfigured ? "shopify" : "personal";
-  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, homepageHeroMediaUrl: null, homepageHeroMediaKey: null, homepageHeroMediaType: null, homepageHeroMediaName: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, homepageHeroMediaUrl: null, homepageHeroMediaKey: null, homepageHeroMediaType: null, homepageHeroMediaName: null, updatedAt: new Date() };
   if (!settings.brandLogoScale) return { ...settings, brandLogoScale: 100 };
   return !shopifyConfigured && settings.commerceMode === "shopify" ? { ...settings, commerceMode: "personal" as const } : settings;
 }
@@ -336,6 +336,25 @@ export async function setStoreBrandSettings(input: { brandName: string; brandTag
       brandLogoUrl: input.brandLogoUrl,
       brandLogoKey: input.brandLogoKey,
       brandLogoScale: input.brandLogoScale,
+    },
+  });
+}
+
+export async function setHomepageHeroMedia(input: { url: string | null; key: string | null; type: "image" | "video" | null; name: string | null }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.insert(storeSettings).values({
+    id: 1,
+    homepageHeroMediaUrl: input.url,
+    homepageHeroMediaKey: input.key,
+    homepageHeroMediaType: input.type,
+    homepageHeroMediaName: input.name,
+  }).onDuplicateKeyUpdate({
+    set: {
+      homepageHeroMediaUrl: input.url,
+      homepageHeroMediaKey: input.key,
+      homepageHeroMediaType: input.type,
+      homepageHeroMediaName: input.name,
     },
   });
 }
