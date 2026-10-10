@@ -304,9 +304,9 @@ export async function getStoreSettings() {
   const db = await getDb();
   const shopifyConfigured = Boolean(ENV.shopifyStoreDomain && ENV.shopifyStorefrontApiAccessToken);
   const defaultCommerceMode = shopifyConfigured ? "shopify" : "personal";
-  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
+  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "THESWEETLIE", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, updatedAt: new Date() };
   if (!settings.brandLogoScale) return { ...settings, brandLogoScale: 100 };
   return !shopifyConfigured && settings.commerceMode === "shopify" ? { ...settings, commerceMode: "personal" as const } : settings;
 }
@@ -352,6 +352,11 @@ export async function setMasterOwnerSettings(input: { name: string; email: strin
     brandLogoUrl: current.brandLogoUrl,
     brandLogoKey: current.brandLogoKey,
     brandLogoScale: current.brandLogoScale,
+    secondMasterOwnerName: current.secondMasterOwnerName,
+    secondMasterOwnerEmail: current.secondMasterOwnerEmail,
+    secondMasterOwnerPasswordHash: current.secondMasterOwnerPasswordHash,
+    secondMasterOwnerConfiguredAt: current.secondMasterOwnerConfiguredAt,
+    secondMasterOwnerUpdatedByOpenId: current.secondMasterOwnerUpdatedByOpenId,
     masterOwnerName: input.name,
     masterOwnerEmail: input.email,
     ...(input.passwordHash ? { masterOwnerPasswordHash: input.passwordHash } : {}),
@@ -365,6 +370,39 @@ export async function setMasterOwnerSettings(input: { name: string; email: strin
       ...(input.passwordHash ? { masterOwnerPasswordHash: input.passwordHash } : {}),
       masterOwnerConfiguredAt: current.masterOwnerConfiguredAt ?? new Date(),
       masterOwnerUpdatedByOpenId: input.updatedByOpenId,
+    },
+  });
+}
+
+export async function setSecondMasterOwnerSettings(input: { name: string; email: string; passwordHash: string; updatedByOpenId: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  const current = await getStoreSettings();
+  await db.insert(storeSettings).values({
+    id: 1,
+    commerceMode: current.commerceMode,
+    brandName: current.brandName,
+    brandTagline: current.brandTagline,
+    brandLogoUrl: current.brandLogoUrl,
+    brandLogoKey: current.brandLogoKey,
+    brandLogoScale: current.brandLogoScale,
+    masterOwnerName: current.masterOwnerName,
+    masterOwnerEmail: current.masterOwnerEmail,
+    masterOwnerPasswordHash: current.masterOwnerPasswordHash,
+    masterOwnerConfiguredAt: current.masterOwnerConfiguredAt,
+    masterOwnerUpdatedByOpenId: current.masterOwnerUpdatedByOpenId,
+    secondMasterOwnerName: input.name,
+    secondMasterOwnerEmail: input.email,
+    secondMasterOwnerPasswordHash: input.passwordHash,
+    secondMasterOwnerConfiguredAt: current.secondMasterOwnerConfiguredAt ?? new Date(),
+    secondMasterOwnerUpdatedByOpenId: input.updatedByOpenId,
+  }).onDuplicateKeyUpdate({
+    set: {
+      secondMasterOwnerName: input.name,
+      secondMasterOwnerEmail: input.email,
+      secondMasterOwnerPasswordHash: input.passwordHash,
+      secondMasterOwnerConfiguredAt: current.secondMasterOwnerConfiguredAt ?? new Date(),
+      secondMasterOwnerUpdatedByOpenId: input.updatedByOpenId,
     },
   });
 }

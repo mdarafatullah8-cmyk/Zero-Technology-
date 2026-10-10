@@ -95,6 +95,11 @@ export const storeSettings = mysqlTable("store_settings", {
   masterOwnerPasswordHash: varchar("masterOwnerPasswordHash", { length: 255 }),
   masterOwnerConfiguredAt: timestamp("masterOwnerConfiguredAt"),
   masterOwnerUpdatedByOpenId: varchar("masterOwnerUpdatedByOpenId", { length: 64 }),
+  secondMasterOwnerName: varchar("secondMasterOwnerName", { length: 180 }),
+  secondMasterOwnerEmail: varchar("secondMasterOwnerEmail", { length: 320 }),
+  secondMasterOwnerPasswordHash: varchar("secondMasterOwnerPasswordHash", { length: 255 }),
+  secondMasterOwnerConfiguredAt: timestamp("secondMasterOwnerConfiguredAt"),
+  secondMasterOwnerUpdatedByOpenId: varchar("secondMasterOwnerUpdatedByOpenId", { length: 64 }),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 

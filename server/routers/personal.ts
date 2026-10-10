@@ -19,6 +19,7 @@ import {
   listPersonalProducts,
   seedDemoProductsForCategories,
   setMasterOwnerSettings,
+  setSecondMasterOwnerSettings,
   setStoreCommerceMode,
   updatePersonalCategory,
   updatePersonalProduct,
@@ -142,8 +143,19 @@ const masterOwnerInput = z.object({
   newPassword: z.string().min(12).max(128).optional(),
 });
 
-function assertVerifiedMasterOwner(user: { role: string; openId: string }) {
-  if (user.role !== "admin" || (ENV.ownerOpenId && user.openId !== ENV.ownerOpenId)) {
+const secondMasterOwnerInput = z.object({
+  name: z.string().trim().min(1).max(180),
+  email: z.string().trim().email().max(320),
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(12).max(128),
+});
+
+async function assertVerifiedMasterOwner(user: { role: string; openId: string; email?: string | null }, settings?: Awaited<ReturnType<typeof getStoreSettings>>) {
+  const verifiedSettings = settings ?? await getStoreSettings();
+  const isEnvironmentOwner = Boolean(ENV.ownerOpenId && user.openId === ENV.ownerOpenId);
+  const normalizedEmail = user.email?.trim().toLowerCase();
+  const isConfiguredOwner = Boolean(normalizedEmail && [verifiedSettings.masterOwnerEmail, verifiedSettings.secondMasterOwnerEmail].some(email => email?.trim().toLowerCase() === normalizedEmail));
+  if (user.role !== "admin" || (!isEnvironmentOwner && !isConfiguredOwner)) {
     throw new TRPCError({ code: "FORBIDDEN", message: "Only the verified master owner can change these settings." });
   }
 }
@@ -270,8 +282,8 @@ export const personalRouter = router({
     }),
     masterOwner: router({
       get: adminProcedure.query(async ({ ctx }) => {
-        assertVerifiedMasterOwner(ctx.user);
         const settings = await getStoreSettings();
+        await assertVerifiedMasterOwner(ctx.user, settings);
         return {
           name: settings.masterOwnerName ?? ctx.user.name ?? "",
           email: settings.masterOwnerEmail ?? ctx.user.email ?? "",
@@ -280,8 +292,8 @@ export const personalRouter = router({
         };
       }),
       update: adminProcedure.input(masterOwnerInput).mutation(async ({ ctx, input }) => {
-        assertVerifiedMasterOwner(ctx.user);
         const settings = await getStoreSettings();
+        await assertVerifiedMasterOwner(ctx.user, settings);
         if (settings.masterOwnerPasswordHash && !verifyOwnerPassword(input.currentPassword ?? "", settings.masterOwnerPasswordHash)) {
           throw new TRPCError({ code: "UNAUTHORIZED", message: "Current master password is incorrect." });
         }
@@ -295,6 +307,27 @@ export const personalRouter = router({
           updatedByOpenId: ctx.user.openId,
         });
         return { success: true as const };
+      }),
+      second: router({
+        get: adminProcedure.query(async ({ ctx }) => {
+          const settings = await getStoreSettings();
+          await assertVerifiedMasterOwner(ctx.user, settings);
+          return {
+            name: settings.secondMasterOwnerName ?? "",
+            email: settings.secondMasterOwnerEmail ?? "",
+            configured: Boolean(settings.secondMasterOwnerPasswordHash),
+            updatedAt: settings.secondMasterOwnerConfiguredAt,
+          };
+        }),
+        update: adminProcedure.input(secondMasterOwnerInput).mutation(async ({ ctx, input }) => {
+          const settings = await getStoreSettings();
+          await assertVerifiedMasterOwner(ctx.user, settings);
+          if (!settings.masterOwnerPasswordHash || !verifyOwnerPassword(input.currentPassword, settings.masterOwnerPasswordHash)) {
+            throw new TRPCError({ code: "UNAUTHORIZED", message: "Primary master password is incorrect." });
+          }
+          await setSecondMasterOwnerSettings({ name: input.name, email: input.email, passwordHash: hashOwnerPassword(input.newPassword), updatedByOpenId: ctx.user.openId });
+          return { success: true as const };
+        }),
       }),
     }),
   }),

@@ -78,6 +78,13 @@
       "when": 1791069734854,
       "tag": "0010_swift_talos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1791636285980,
+      "tag": "0011_lumpy_logan",
+      "breakpoints": true
     }
   ]
 }
