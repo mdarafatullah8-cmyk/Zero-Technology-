@@ -4,19 +4,63 @@ import Footer from "@/components/Footer";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Heart, ShoppingCart, Filter, SlidersHorizontal, Star, Video } from "lucide-react";
+import { Heart, ShoppingCart, Filter, SlidersHorizontal, Star, Video, ChevronRight, X } from "lucide-react";
 import { toast } from "sonner";
 import { useCart } from "@/contexts/CartContext";
 import { trpc } from "@/lib/trpc";
 import { toPersonalProduct, type PersonalCatalogMeta } from "@/lib/personal";
 import type { Product } from "@shared/commerce/types";
 
-const shopifyCategories = [{ id: "all", label: "All Products" }, { id: "chargers-hp", label: "HP Chargers" }, { id: "chargers-dell", label: "Dell Chargers" }, { id: "chargers-asus", label: "Asus Chargers" }, { id: "chargers-acer", label: "Acer Chargers" }, { id: "chargers-toshiba", label: "Toshiba Chargers" }, { id: "chargers-lenovo", label: "Lenovo Chargers" }, { id: "chargers-samsung", label: "Samsung Chargers" }, { id: "chargers-typec", label: "Type-C Chargers" }, { id: "displays", label: "Displays" }, { id: "batteries-hp", label: "HP Batteries" }, { id: "batteries-dell", label: "Dell Batteries" }];
+const shopifyCategories = [
+  { id: "all", label: "All Products", slug: "all" },
+  { id: "chargers-hp", label: "HP Chargers", slug: "hp-chargers" },
+  { id: "chargers-dell", label: "Dell Chargers", slug: "dell-chargers" },
+  { id: "chargers-asus", label: "Asus Chargers", slug: "asus-chargers" },
+  { id: "chargers-acer", label: "Acer Chargers", slug: "acer-chargers" },
+  { id: "chargers-toshiba", label: "Toshiba Chargers", slug: "toshiba-chargers" },
+  { id: "chargers-lenovo", label: "Lenovo Chargers", slug: "lenovo-chargers" },
+  { id: "chargers-samsung", label: "Samsung Chargers", slug: "samsung-chargers" },
+  { id: "chargers-typec", label: "Type-C Chargers", slug: "type-c-chargers" },
+  { id: "displays", label: "Displays", slug: "displays" },
+  { id: "batteries-hp", label: "HP Batteries", slug: "hp-batteries" },
+  { id: "batteries-dell", label: "Dell Batteries", slug: "dell-batteries" },
+];
 
+export type CatalogCategory = { id: string; label: string; slug: string };
 type CatalogProduct = Product & Partial<PersonalCatalogMeta>;
-const formatMoney = (money: Product["priceRange"]["min"]) => { const amount = Number(money.amount).toLocaleString(undefined, { maximumFractionDigits: 2 }); return money.currencyCode === "BDT" ? `৳${amount}` : `${money.currencyCode} ${amount}`; };
-const productEmoji = (product: Product) => { const type = `${product.productType} ${product.title}`.toLowerCase(); if (type.includes("battery")) return "🔋"; if (type.includes("display") || type.includes("screen")) return "🖥️"; return "🔌"; };
-const matchesCategory = (product: Product, category: string) => { if (category === "all") return true; const haystack = [product.productType, product.title, ...product.tags].join(" ").toLowerCase(); const normalized = category.replaceAll("-", " "); return haystack.includes(normalized) || (category === "displays" && haystack.includes("display")); };
+
+const slugify = (value: string) => value.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const normalize = (value: string) => value.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, " ").trim();
+const formatMoney = (money: Product["priceRange"]["min"]) => {
+  const amount = Number(money.amount).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  return money.currencyCode === "BDT" ? `৳${amount}` : `${money.currencyCode} ${amount}`;
+};
+const productEmoji = (product: Product) => {
+  const type = `${product.productType} ${product.title}`.toLowerCase();
+  if (type.includes("battery")) return "🔋";
+  if (type.includes("display") || type.includes("screen")) return "🖥️";
+  return "🔌";
+};
+
+export function resolveCategory(categories: CatalogCategory[], value: string) {
+  return categories.find(category => category.id === value || category.slug === value) ?? {
+    id: value,
+    label: value === "all" ? "All Products" : value.replace(/-/g, " ").replace(/\b\w/g, letter => letter.toUpperCase()),
+    slug: value,
+  };
+}
+
+export function matchesCategory(product: CatalogProduct, selected: CatalogCategory, mode: "shopify" | "personal") {
+  if (!selected || selected.id === "all") return true;
+  if (mode === "personal") {
+    const categoryToken = `personal-category:${selected.id}`;
+    return product.tags.includes(categoryToken) || product.productType === `personal-category-${selected.id}`;
+  }
+  const haystack = normalize([product.productType ?? "", product.title, ...product.tags].join(" "));
+  const categoryPhrase = normalize(selected.label);
+  const terms = categoryPhrase.split(" ").filter(term => term && term !== "and");
+  return haystack.includes(categoryPhrase) || terms.every(term => haystack.includes(term));
+}
 
 function ProductCard({ product, onAdd, wished, onWish }: { product: CatalogProduct; onAdd: (product: Product) => void; wished: boolean; onWish: () => void }) {
   const [, navigate] = useLocation();
@@ -24,11 +68,28 @@ function ProductCard({ product, onAdd, wished, onWish }: { product: CatalogProdu
   const image = product.images[0];
   const hasVideo = product.gallery?.some(media => media.type === "video");
   const rating = (product.ratingBps ?? 0) / 100;
+  const compareAt = variant?.compareAtPrice;
   const openProduct = () => navigate(`/product?handle=${encodeURIComponent(product.handle)}`);
-  return <Card className="group overflow-hidden transition-all duration-300 hover:shadow-lg"><button type="button" onClick={openProduct} className="relative block h-48 w-full overflow-hidden bg-gradient-to-br from-primary/10 to-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`View ${product.title}`}>{image ? <img src={image.url} alt={image.altText ?? product.title} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110" /> : <span className="text-6xl transition-transform duration-300 group-hover:scale-110">{productEmoji(product)}</span>}{hasVideo && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-slate-950/90 px-2.5 py-1.5 text-xs font-black uppercase tracking-wide text-white shadow-lg"><Video className="h-4 w-4" />Video</span>}</button><div className="p-4"><button type="button" onClick={openProduct} className="mb-2 line-clamp-2 text-left font-bold text-foreground transition-colors hover:text-primary">{product.title}</button>{product.brand && <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{product.brand}</p>}<div className="mb-3 flex items-center justify-between"><p className="text-2xl font-bold text-primary">{formatMoney(product.priceRange.min)}</p>{rating > 0 && <span className="flex items-center gap-1 text-sm font-semibold text-amber-600"><Star className="h-4 w-4 fill-current" />{rating.toFixed(1)}</span>}</div><div className="mb-4"><span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${variant?.availableForSale ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}>{variant?.availableForSale ? "In Stock" : "Out of Stock"}</span></div><div className="flex gap-2"><Button onClick={() => onAdd(product)} disabled={!variant?.availableForSale} className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90"><ShoppingCart size={16} className="mr-2" />Add</Button><button aria-label={`Add ${product.title} to wishlist`} onClick={onWish} className={`rounded-lg px-4 py-2 transition-colors ${wished ? "bg-red-100 text-red-600" : "bg-muted text-foreground hover:bg-muted/80"}`}><Heart size={18} fill={wished ? "currentColor" : "none"} /></button></div></div></Card>;
+
+  return (
+    <Card className="group flex h-full flex-col overflow-hidden rounded-2xl border-border/80 bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-xl">
+      <button type="button" onClick={openProduct} className="relative block aspect-square w-full overflow-hidden bg-gradient-to-br from-primary/10 to-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label={`View ${product.title}`}>
+        {image ? <img src={image.url} alt={image.altText ?? product.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" /> : <span className="flex h-full items-center justify-center text-6xl transition-transform duration-300 group-hover:scale-110">{productEmoji(product)}</span>}
+        {hasVideo && <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-slate-950/90 px-2.5 py-1.5 text-xs font-black uppercase tracking-wide text-white shadow-lg"><Video className="h-4 w-4" />Video</span>}
+        {!variant?.availableForSale && <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-red-700 shadow">Out of stock</span>}
+      </button>
+      <div className="flex flex-1 flex-col p-4">
+        <button type="button" onClick={openProduct} className="mb-2 line-clamp-2 min-h-12 text-left text-base font-bold leading-6 text-foreground transition-colors hover:text-primary">{product.title}</button>
+        {product.brand && <p className="mb-2 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">{product.brand}</p>}
+        <div className="mb-4 flex items-end justify-between gap-2"><div><p className="text-xl font-black text-primary">{formatMoney(product.priceRange.min)}</p>{compareAt && <p className="text-xs text-muted-foreground line-through">{formatMoney(compareAt)}</p>}</div>{rating > 0 && <span className="flex items-center gap-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-bold text-amber-700"><Star className="h-3.5 w-3.5 fill-current" />{rating.toFixed(1)}</span>}</div>
+        <div className="mt-auto flex gap-2"><Button onClick={() => onAdd(product)} disabled={!variant?.availableForSale} className="min-w-0 flex-1 bg-accent text-accent-foreground hover:bg-accent/90"><ShoppingCart size={16} className="mr-2" />Add to Cart</Button><Button type="button" variant="outline" onClick={openProduct} className="px-3" aria-label={`View details for ${product.title}`}>View</Button><button aria-label={`Add ${product.title} to wishlist`} onClick={onWish} className={`rounded-lg border px-3 transition-colors ${wished ? "border-red-200 bg-red-50 text-red-600" : "border-border bg-background text-foreground hover:bg-muted"}`}><Heart size={18} fill={wished ? "currentColor" : "none"} /></button></div>
+      </div>
+    </Card>
+  );
 }
 
 export default function Shop() {
+  const [location, navigate] = useLocation();
   const { data: settings } = trpc.personal.settings.get.useQuery();
   const mode = settings?.commerceMode ?? "shopify";
   const shopifyQuery = trpc.commerce.products.list.useQuery({ first: 50 }, { enabled: mode === "shopify" });
@@ -36,7 +97,11 @@ export default function Shop() {
   const { data: personalCategories = [] } = trpc.personal.categories.list.useQuery(undefined, { enabled: mode === "personal" });
   const { addItem } = useCart();
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [filter, setFilter] = useState("all");
+  const queryCategory = useMemo(() => {
+    const search = location.includes("?") ? location.split("?")[1] : window.location.search.slice(1);
+    return new URLSearchParams(search).get("category") ?? "all";
+  }, [location]);
+  const [filter, setFilter] = useState(queryCategory);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [brand, setBrand] = useState("all");
@@ -44,16 +109,39 @@ export default function Shop() {
   const [specification, setSpecification] = useState("");
 
   const products: CatalogProduct[] = mode === "personal" ? (personalQuery.data ?? []).map(toPersonalProduct) : (shopifyQuery.data ?? []);
-  const categories = mode === "personal" ? [{ id: "all", label: "All Products" }, ...personalCategories.map(category => ({ id: String(category.id), label: category.name }))] : shopifyCategories;
+  const categories: CatalogCategory[] = mode === "personal" ? [{ id: "all", label: "All Products", slug: "all" }, ...personalCategories.map(category => ({ id: String(category.id), label: category.name, slug: slugify(category.name) }))] : shopifyCategories;
+  const activeCategory = resolveCategory(categories, filter);
   const brands = useMemo(() => Array.from(new Set(products.map(product => product.brand ?? product.vendor).filter(Boolean) as string[])).sort(), [products]);
+  const maxCatalogPrice = useMemo(() => Math.max(1, Math.ceil(Math.max(...products.map(product => Number(product.priceRange.min.amount)), 0))), [products]);
   const isLoading = mode === "personal" ? personalQuery.isLoading : shopifyQuery.isLoading;
-  const filteredProducts = useMemo(() => products.filter(product => { const amount = Number(product.priceRange.min.amount); const productRating = (product.ratingBps ?? 0) / 100; const specs = (product.specifications ?? []).map(item => `${item.label} ${item.value}`).join(" ").toLowerCase(); return matchesCategory(product, filter) && (!minPrice || amount >= Number(minPrice)) && (!maxPrice || amount <= Number(maxPrice)) && (brand === "all" || (product.brand ?? product.vendor) === brand) && productRating >= Number(rating) && (!specification.trim() || specs.includes(specification.trim().toLowerCase())); }), [products, filter, minPrice, maxPrice, brand, rating, specification]);
-  const categoryLabel = categories.find(category => category.id === filter)?.label ?? "All Products";
+  const filteredProducts = useMemo(() => products.filter(product => {
+    const amount = Number(product.priceRange.min.amount);
+    const productRating = (product.ratingBps ?? 0) / 100;
+    const specs = (product.specifications ?? []).map(item => `${item.label} ${item.value}`).join(" ").toLowerCase();
+    return matchesCategory(product, activeCategory, mode) && (!minPrice || amount >= Number(minPrice)) && (!maxPrice || amount <= Number(maxPrice)) && (brand === "all" || (product.brand ?? product.vendor) === brand) && productRating >= Number(rating) && (!specification.trim() || specs.includes(specification.trim().toLowerCase()));
+  }), [products, activeCategory, mode, minPrice, maxPrice, brand, rating, specification]);
 
-  useEffect(() => { setFilter("all"); setBrand("all"); setMinPrice(""); setMaxPrice(""); setRating("0"); setSpecification(""); }, [mode]);
+  useEffect(() => { setFilter(queryCategory); }, [queryCategory]);
+  useEffect(() => { setBrand("all"); setMinPrice(""); setMaxPrice(""); setRating("0"); setSpecification(""); }, [mode]);
+  const selectCategory = (category: CatalogCategory) => { setFilter(category.slug); navigate(category.id === "all" ? "/shop" : `/shop?category=${encodeURIComponent(category.slug)}`); };
   const handleAddToCart = async (product: Product) => { const variant = product.variants[0]; if (!variant) return; try { await addItem(variant.id, 1, mode === "personal" ? { handle: product.handle, title: product.title, images: product.images, variantId: variant.id, unitPrice: variant.price } : undefined); toast.success(`${product.title} added to cart!`); } catch (error) { toast.error(error instanceof Error ? error.message : "Unable to add this item to the cart."); } };
+  const clearFilters = () => { setMinPrice(""); setMaxPrice(""); setBrand("all"); setRating("0"); setSpecification(""); };
 
-  return <div className="flex min-h-screen flex-col bg-background"><Header /><main className="flex-1"><section className="bg-gradient-to-r from-primary/10 to-accent/10 py-12"><div className="container mx-auto px-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h1 className="mb-4 text-4xl font-bold text-primary">PC-TECH Shop</h1><p className="text-lg text-foreground/70">Genuine laptop chargers, displays, and batteries with warranty.</p></div><span className="inline-flex w-fit rounded-full bg-white/70 px-3 py-1 text-sm font-semibold text-primary">{mode === "personal" ? "Personal catalog" : "Shopify catalog"}</span></div></div></section><section className="py-12"><div className="container mx-auto px-4"><div className="mb-8 flex items-center gap-2"><Filter size={20} className="text-primary" /><h2 className="text-2xl font-bold text-primary">Browse catalog</h2></div><div className="mb-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">{categories.map(cat => <button type="button" key={cat.id} onClick={() => setFilter(cat.id)} className={`rounded-lg px-4 py-2 font-medium transition-all duration-200 ${filter === cat.id ? "bg-primary text-white shadow-lg" : "bg-muted text-foreground hover:bg-muted/80"}`}>{cat.label}</button>)}</div><div className="grid gap-8 lg:grid-cols-[240px_1fr]"><aside className="h-fit rounded-xl border bg-card p-5 shadow-sm"><div className="mb-5 flex items-center gap-2"><SlidersHorizontal className="h-5 w-5 text-primary" /><h3 className="text-lg font-bold">Filters</h3></div><div className="space-y-5"><div><LabelText>Price</LabelText><div className="mt-2 grid grid-cols-2 gap-2"><input aria-label="Minimum price" value={minPrice} onChange={event => setMinPrice(event.target.value)} type="number" min="0" placeholder="Min" className="h-9 w-full rounded-md border bg-background px-2 text-sm" /><input aria-label="Maximum price" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} type="number" min="0" placeholder="Max" className="h-9 w-full rounded-md border bg-background px-2 text-sm" /></div></div><div><LabelText>Brand</LabelText><select value={brand} onChange={event => setBrand(event.target.value)} className="mt-2 h-9 w-full rounded-md border bg-background px-2 text-sm"><option value="all">All brands</option>{brands.map(item => <option key={item} value={item}>{item}</option>)}</select></div><div><LabelText>Rating</LabelText><select value={rating} onChange={event => setRating(event.target.value)} className="mt-2 h-9 w-full rounded-md border bg-background px-2 text-sm"><option value="0">Any rating</option><option value="4">4 stars & up</option><option value="3">3 stars & up</option><option value="2">2 stars & up</option></select></div><div><LabelText>Specifications</LabelText><input aria-label="Specification filter" value={specification} onChange={event => setSpecification(event.target.value)} placeholder="RAM, storage…" className="mt-2 h-9 w-full rounded-md border bg-background px-2 text-sm" /></div><Button type="button" variant="outline" className="w-full" onClick={() => { setMinPrice(""); setMaxPrice(""); setBrand("all"); setRating("0"); setSpecification(""); }}>Clear filters</Button></div></aside><div><h2 className="mb-6 text-2xl font-bold text-primary">{categoryLabel} ({filteredProducts.length})</h2>{isLoading ? <div className="py-16 text-center text-foreground/70">Loading products...</div> : filteredProducts.length === 0 ? <div className="rounded-xl border border-dashed py-16 text-center text-foreground/70">No products match these filters.</div> : <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">{filteredProducts.map(product => <ProductCard key={product.id} product={product} onAdd={handleAddToCart} wished={wishlist.includes(product.id)} onWish={() => setWishlist(previous => previous.includes(product.id) ? previous.filter(id => id !== product.id) : [...previous, product.id])} />)}</div>}</div></div></div></section></main><Footer /></div>;
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Header />
+      <main className="w-full flex-1">
+        <section className="w-full border-b bg-gradient-to-r from-primary/10 via-background to-accent/10 py-12"><div className="w-full px-4 sm:px-6 lg:px-10"><div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><div className="mb-3 flex items-center gap-2 text-sm font-semibold text-primary"><span>Home</span><ChevronRight className="h-4 w-4" /><span>Shop</span>{activeCategory.id !== "all" && <><ChevronRight className="h-4 w-4" /><span>{activeCategory.label}</span></>}</div><h1 className="text-4xl font-black tracking-tight text-primary md:text-5xl">{activeCategory.id === "all" ? "PC-TECH Catalog" : activeCategory.label}</h1><p className="mt-3 max-w-2xl text-base text-foreground/70">Browse genuine laptop parts, accessories, and upgrades with clear stock, pricing, and category results.</p></div><span className="inline-flex w-fit rounded-full border border-primary/20 bg-white/80 px-4 py-2 text-sm font-bold text-primary">{mode === "personal" ? "Personal catalog" : "Shopify catalog"}</span></div></div></section>
+        <section className="w-full px-4 py-10 sm:px-6 lg:px-10"><div className="mb-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between"><div><p className="text-xs font-black uppercase tracking-[0.2em] text-primary">Browse departments</p><h2 className="mt-2 text-3xl font-black text-foreground">Shop by category</h2></div><div className="flex items-center gap-2 text-sm text-muted-foreground"><Filter className="h-4 w-4 text-primary" />{filteredProducts.length} matching product{filteredProducts.length === 1 ? "" : "s"}</div></div>
+          <div className="mb-10 flex gap-3 overflow-x-auto pb-2">{categories.map(category => <button type="button" key={category.id} onClick={() => selectCategory(category)} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-bold transition-all ${activeCategory.id === category.id ? "border-primary bg-primary text-white shadow-lg" : "border-border bg-card text-foreground hover:border-primary/50 hover:bg-primary/5"}`}>{category.label}</button>)}</div>
+          <div className="grid gap-8 xl:grid-cols-[260px_minmax(0,1fr)]">
+            <aside className="h-fit rounded-2xl border border-border/80 bg-card p-5 shadow-sm xl:sticky xl:top-24"><div className="mb-6 flex items-center justify-between"><div className="flex items-center gap-2"><SlidersHorizontal className="h-5 w-5 text-primary" /><h3 className="text-lg font-black">Filters</h3></div><button type="button" onClick={clearFilters} className="text-xs font-bold text-primary hover:underline">Clear all</button></div><div className="space-y-6"><div><LabelText>Price range</LabelText><div className="mt-3 flex items-center justify-between text-xs font-semibold text-muted-foreground"><span>{minPrice ? formatMoney({ amount: minPrice, currencyCode: products[0]?.priceRange.min.currencyCode ?? "USD" }) : "Any"}</span><span>{maxPrice ? formatMoney({ amount: maxPrice, currencyCode: products[0]?.priceRange.min.currencyCode ?? "USD" }) : "Any"}</span></div><input aria-label="Maximum price slider" type="range" min="0" max={maxCatalogPrice} value={Number(maxPrice || maxCatalogPrice)} onChange={event => setMaxPrice(event.target.value)} className="mt-2 w-full accent-primary" /><div className="mt-2 grid grid-cols-2 gap-2"><input aria-label="Minimum price" value={minPrice} onChange={event => setMinPrice(event.target.value)} type="number" min="0" placeholder="Min" className="h-10 w-full rounded-lg border bg-background px-3 text-sm" /><input aria-label="Maximum price" value={maxPrice} onChange={event => setMaxPrice(event.target.value)} type="number" min="0" placeholder="Max" className="h-10 w-full rounded-lg border bg-background px-3 text-sm" /></div></div><div><LabelText>Brand</LabelText><select value={brand} onChange={event => setBrand(event.target.value)} className="mt-2 h-10 w-full rounded-lg border bg-background px-3 text-sm"><option value="all">All brands</option>{brands.map(item => <option key={item} value={item}>{item}</option>)}</select></div><div><LabelText>Rating</LabelText><select value={rating} onChange={event => setRating(event.target.value)} className="mt-2 h-10 w-full rounded-lg border bg-background px-3 text-sm"><option value="0">Any rating</option><option value="4">4 stars & up</option><option value="3">3 stars & up</option><option value="2">2 stars & up</option></select></div><div><LabelText>Specifications</LabelText><input aria-label="Specification filter" value={specification} onChange={event => setSpecification(event.target.value)} placeholder="RAM, storage, processor…" className="mt-2 h-10 w-full rounded-lg border bg-background px-3 text-sm" /></div><div className="rounded-xl bg-muted/60 p-3 text-xs leading-5 text-muted-foreground">Category filtering is strict: only products assigned to the selected category are shown.</div></div></aside>
+            <div className="min-w-0"><div className="mb-6 flex items-center justify-between gap-4"><div><h2 className="text-2xl font-black text-foreground">{activeCategory.label}</h2><p className="mt-1 text-sm text-muted-foreground">Showing {filteredProducts.length} result{filteredProducts.length === 1 ? "" : "s"}</p></div>{activeCategory.id !== "all" && <Button type="button" variant="outline" onClick={() => selectCategory(categories[0])}><X className="mr-2 h-4 w-4" />Clear category</Button>}</div>{isLoading ? <div className="rounded-2xl border border-dashed py-20 text-center text-muted-foreground">Loading catalog…</div> : filteredProducts.length === 0 ? <div className="rounded-2xl border border-dashed bg-card py-20 text-center text-muted-foreground"><p className="text-lg font-bold text-foreground">No products in this category yet</p><p className="mt-2">Try another category or clear your filters.</p></div> : <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">{filteredProducts.map(product => <ProductCard key={product.id} product={product} onAdd={handleAddToCart} wished={wishlist.includes(product.id)} onWish={() => setWishlist(previous => previous.includes(product.id) ? previous.filter(id => id !== product.id) : [...previous, product.id])} />)}</div>}</div></div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
 }
 
-function LabelText({ children }: { children: React.ReactNode }) { return <p className="text-sm font-semibold text-foreground">{children}</p>; }
+function LabelText({ children }: { children: React.ReactNode }) { return <p className="text-sm font-bold text-foreground">{children}</p>; }

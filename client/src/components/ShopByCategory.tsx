@@ -9,6 +9,7 @@ export default function ShopByCategory() {
     {
       id: 1,
       title: "Laptops & Notebooks",
+      slug: "laptops-and-notebooks",
       subtext: "High performance work & gaming laptops",
       gradient: "from-blue-900/40 to-blue-600/80",
       icon: "💻",
@@ -17,6 +18,7 @@ export default function ShopByCategory() {
     {
       id: 2,
       title: "Processors & Motherboards",
+      slug: "processors-and-motherboards",
       subtext: "Core components for custom builds",
       gradient: "from-purple-900/40 to-purple-600/80",
       icon: "⚙️",
@@ -25,6 +27,7 @@ export default function ShopByCategory() {
     {
       id: 3,
       title: "RAM & SSD Storage",
+      slug: "ram-and-ssd-storage",
       subtext: "High-speed memory & storage upgrades",
       gradient: "from-green-900/40 to-green-600/80",
       icon: "💾",
@@ -33,6 +36,7 @@ export default function ShopByCategory() {
     {
       id: 4,
       title: "Graphics Cards",
+      slug: "graphics-cards",
       subtext: "Powerful GPUs for gaming & rendering",
       gradient: "from-red-900/40 to-red-600/80",
       icon: "🎮",
@@ -41,6 +45,7 @@ export default function ShopByCategory() {
     {
       id: 5,
       title: "Accessories & Peripherals",
+      slug: "accessories-and-peripherals",
       subtext: "Keyboards, mice, bags & cooling pads",
       gradient: "from-orange-900/40 to-orange-600/80",
       icon: "🖱️",
@@ -49,6 +54,7 @@ export default function ShopByCategory() {
     {
       id: 6,
       title: "Repair & Service Parts",
+      slug: "repair-and-service-parts",
       subtext: "Displays, batteries & power adapters",
       gradient: "from-cyan-900/40 to-cyan-600/80",
       icon: "🔧",
@@ -87,7 +93,7 @@ export default function ShopByCategory() {
             <div
               key={category.id}
               className="group relative overflow-hidden rounded-xl aspect-[4/5] cursor-pointer"
-              onClick={() => navigate("/shop")}
+              onClick={() => navigate(`/shop?category=${category.slug}`)}
             >
               {/* Background with gradient */}
               <div
