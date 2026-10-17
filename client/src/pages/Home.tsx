@@ -101,9 +101,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Featured Collections / Shop By Category */}
-        <ShopByCategory />
-
         {/* Services Overview */}
         <section className="py-20">
           <div className="container mx-auto px-4">
@@ -204,6 +201,9 @@ export default function Home() {
             </Button>
           </div>
         </section>
+
+        {/* Featured Collections / Shop By Category */}
+        <ShopByCategory />
       </main>
 
       <Footer />
