@@ -24,6 +24,12 @@ export type SessionPayload = {
   name: string;
 };
 
+export function isConfiguredOwnerEmail(userEmail: string | null | undefined, configuredEmails: Array<string | null | undefined>) {
+  const normalizedUserEmail = userEmail?.trim().toLowerCase();
+  if (!normalizedUserEmail) return false;
+  return configuredEmails.some(email => email?.trim().toLowerCase() === normalizedUserEmail);
+}
+
 const EXCHANGE_TOKEN_PATH = `/webdev.v1.WebDevAuthPublicService/ExchangeToken`;
 const GET_USER_INFO_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfo`;
 const GET_USER_INFO_WITH_JWT_PATH = `/webdev.v1.WebDevAuthPublicService/GetUserInfoWithJwt`;
@@ -311,12 +317,24 @@ class SDKServer {
       throw ForbiddenError("User not found");
     }
 
+    // Owner identities are configured in the dashboard, so a newly synced
+    // secondary owner must not remain on the default `user` role. Promote the
+    // exact configured email at login, while leaving every other account
+    // unchanged. This also repairs an existing secondary-owner record that
+    // was created before the owner settings were configured.
+    let authenticatedUser = user;
+    const ownerSettings = await db.getStoreSettings();
+    if (isConfiguredOwnerEmail(user.email, [ownerSettings.masterOwnerEmail, ownerSettings.secondMasterOwnerEmail]) && user.role !== "admin") {
+      await db.upsertUser({ openId: user.openId, role: "admin", lastSignedIn: signedInAt });
+      authenticatedUser = await db.getUserByOpenId(user.openId) ?? { ...user, role: "admin" };
+    }
+
     await db.upsertUser({
-      openId: user.openId,
+      openId: authenticatedUser.openId,
       lastSignedIn: signedInAt,
     });
 
-    return user;
+    return authenticatedUser;
   }
 }
 

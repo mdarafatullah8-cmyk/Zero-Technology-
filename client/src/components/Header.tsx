@@ -138,6 +138,16 @@ export default function Header() {
                 {item.label}
               </button>
             ))}
+            {user?.role === "admin" && <button
+              type="button"
+              onClick={() => {
+                navigate("/admin");
+                setIsMenuOpen(false);
+              }}
+              className="mt-1 rounded-xl border-t border-border px-4 py-3 text-left text-sm font-bold text-primary transition-colors hover:bg-primary/10"
+            >
+              {language === "en" ? "Admin Dashboard" : "অ্যাডমিন ড্যাশবোর্ড"}
+            </button>}
             <button
               onClick={() => {
                 setLanguage(language === "en" ? "bn" : "en");
