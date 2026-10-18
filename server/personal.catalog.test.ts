@@ -2,6 +2,15 @@ import { describe, expect, it } from "vitest";
 import { selectPersonalVariant, toPersonalCartMetadata, toPersonalProduct } from "../client/src/lib/personal";
 
 describe("personal Amazon-style catalog metadata", () => {
+  it("keeps the saved primary card image ahead of later gallery uploads", () => {
+    const product = toPersonalProduct({
+      id: 11, title: "Stable card image", handle: "stable-card-image", description: null, priceCents: 1000, currency: "BTD", imageUrl: "https://example.com/primary.jpg",
+      galleryJson: JSON.stringify([{ type: "image", url: "https://example.com/new-upload.jpg" }, { type: "image", url: "https://example.com/primary.jpg" }]),
+      categoryId: 2, inventory: 1, available: 1, warranty: null,
+    });
+    expect(product.images[0]?.url).toBe("https://example.com/primary.jpg");
+  });
+
   it("preserves gallery media and exposes video entries for the storefront", () => {
     const product = toPersonalProduct({
       id: 12, title: "Creator laptop", handle: "creator-laptop", description: "<h3>Fast laptop</h3><script>alert(1)</script><img src=x onerror=alert(2)>", brand: "Example", sku: "EX-12",

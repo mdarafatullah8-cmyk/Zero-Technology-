@@ -44,6 +44,8 @@ const categoryInput = z.object({
   slug: z.string().trim().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   description: z.string().trim().max(1000).optional(),
   parentId: z.number().int().positive().nullable().optional(),
+  imageUrl: z.string().trim().max(2000).nullable().optional(),
+  imageKey: z.string().trim().max(500).nullable().optional(),
 });
 
 const specificationSchema = z.object({ label: z.string().trim().min(1).max(120), value: z.string().trim().max(500) });

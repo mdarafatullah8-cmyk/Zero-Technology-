@@ -31,6 +31,8 @@ export const personalCategories = mysqlTable("personal_categories", {
   slug: varchar("slug", { length: 160 }).notNull().unique(),
   description: text("description"),
   parentId: int("parentId"),
+  imageUrl: text("imageUrl"),
+  imageKey: varchar("imageKey", { length: 500 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });

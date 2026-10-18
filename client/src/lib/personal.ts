@@ -42,7 +42,8 @@ export function toPersonalProduct(record: PersonalProductRecord): Product & Pers
   const discountCents = scheduledDiscountCents || (record.discountCents ?? 0);
   const ratingBps = record.ratingBps ?? 0;
   const gallery = parseJson<CatalogMedia[]>(record.galleryJson ?? null, record.imageUrl ? [{ type: "image", url: record.imageUrl, alt: record.title }] : []);
-  const image: Image | null = (gallery.find(item => item.type === "image") ?? null) ? { url: (gallery.find(item => item.type === "image") as CatalogMedia).url, altText: record.title } : null;
+  const primaryImage = record.imageUrl ? { type: "image" as const, url: record.imageUrl, alt: record.title } : gallery.find(item => item.type === "image");
+  const image: Image | null = primaryImage ? { url: primaryImage.url, altText: record.title } : null;
   const originalPrice = { amount: (record.priceCents / 100).toFixed(2), currencyCode: record.currency };
   const salePrice = { amount: (Math.max(0, record.priceCents - discountCents) / 100).toFixed(2), currencyCode: record.currency };
   const price = discountCents > 0 ? salePrice : originalPrice;
