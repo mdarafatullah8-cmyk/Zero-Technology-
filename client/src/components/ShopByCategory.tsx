@@ -63,15 +63,15 @@ export default function ShopByCategory() {
   ];
 
   return (
-    <section className="py-24 bg-background">
+    <section className="bg-background py-16">
       <div className="container mx-auto px-4">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between mb-16">
+        <div className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-bold text-primary uppercase tracking-[0.2em] mb-3">
               Shop By Category
             </p>
-            <h2 className="text-5xl md:text-6xl font-bold text-foreground leading-tight">
+            <h2 className="text-4xl font-bold leading-tight text-foreground md:text-5xl">
               Featured Collections
             </h2>
           </div>
@@ -88,54 +88,57 @@ export default function ShopByCategory() {
         </div>
 
         {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
           {categories.map((category) => (
             <div
               key={category.id}
-              className="group relative overflow-hidden rounded-xl aspect-[4/5] cursor-pointer"
+              className="group relative aspect-[4/3] min-h-[150px] cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_14px_35px_rgba(30,64,175,0.2)] sm:min-h-[190px]"
               onClick={() => navigate(`/shop?category=${category.slug}`)}
             >
               {/* Background with gradient */}
               <div
-                className={`absolute inset-0 bg-gradient-to-br ${category.color} transition-transform duration-700 group-hover:scale-110`}
+                className={`absolute inset-0 bg-gradient-to-br ${category.color} opacity-90 transition-transform duration-700 group-hover:scale-110`}
               />
 
               {/* Dark overlay gradient */}
               <div
-                className={`absolute inset-0 bg-gradient-to-t ${category.gradient} opacity-90 group-hover:opacity-75 transition-opacity duration-500`}
+                className={`absolute inset-0 bg-gradient-to-t ${category.gradient} opacity-95 transition-opacity duration-500 group-hover:opacity-80`}
               />
 
+              <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "linear-gradient(rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.18) 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+
               {/* Icon/Visual element */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-20 group-hover:opacity-30 transition-opacity duration-500 text-8xl">
+              <div className="absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-4xl opacity-80 shadow-inner backdrop-blur-sm transition-all duration-500 group-hover:scale-110 group-hover:bg-white/20 sm:h-14 sm:w-14 sm:text-5xl">
                 {category.icon}
               </div>
 
               {/* Content - positioned at bottom */}
-              <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-8">
+              <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
+                <span className="mb-2 text-[9px] font-black uppercase tracking-[0.22em] text-white/60">Collection 0{category.id}</span>
                 {/* Title */}
-                <h3 className="text-2xl md:text-3xl font-bold text-white mb-2 leading-tight">
+                <h3 className="mb-1 text-base font-bold leading-tight text-white sm:text-xl">
                   {category.title}
                 </h3>
 
                 {/* Subtext */}
-                <p className="text-white/80 text-sm md:text-base font-light mb-6 line-clamp-2">
+                <p className="mb-3 line-clamp-1 text-[11px] font-light text-white/75 sm:text-xs">
                   {category.subtext}
                 </p>
 
                 {/* Shop Now Link */}
-                <div className="flex items-center gap-2 text-white font-semibold text-sm md:text-base group/link">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-white sm:text-sm group/link">
                   <span className="group-hover/link:translate-x-1 transition-transform duration-300">
                     Shop now
                   </span>
                   <ArrowRight
-                    size={18}
+                    size={15}
                     className="group-hover/link:translate-x-1 transition-transform duration-300"
                   />
                 </div>
               </div>
 
               {/* Hover border effect */}
-              <div className="absolute inset-0 border-2 border-white/0 group-hover:border-white/20 rounded-xl transition-all duration-500" />
+              <div className="absolute inset-0 rounded-2xl border border-white/0 transition-all duration-500 group-hover:border-white/40" />
             </div>
           ))}
         </div>
