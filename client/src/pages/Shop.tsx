@@ -104,13 +104,16 @@ export default function Shop() {
   const queryParams = useMemo(() => new URLSearchParams(location.includes("?") ? location.split("?")[1] : window.location.search.slice(1)), [location]);
   const queryCategory = queryParams.get("category") ?? "all";
   const [filter, setFilter] = useState(queryCategory);
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [brand, setBrand] = useState("all");
-  const [rating, setRating] = useState("0");
-  const [specification, setSpecification] = useState("");
-  const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(window.location.search).get("search") ?? "");
-  const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [minPrice, setMinPrice] = useState(() => queryParams.get("minPrice") ?? "");
+  const [maxPrice, setMaxPrice] = useState(() => queryParams.get("maxPrice") ?? "");
+  const [brand, setBrand] = useState(() => queryParams.get("brand") ?? "all");
+  const [rating, setRating] = useState(() => queryParams.get("rating") ?? "0");
+  const [specification, setSpecification] = useState(() => queryParams.get("specification") ?? "");
+  const [searchTerm, setSearchTerm] = useState(() => queryParams.get("search") ?? "");
+  const [sortBy, setSortBy] = useState<SortOption>(() => {
+    const value = queryParams.get("sort");
+    return value === "price-low" || value === "price-high" || value === "popular" ? value : "newest";
+  });
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -145,13 +148,24 @@ export default function Shop() {
   useEffect(() => { setBrand("all"); setMinPrice(""); setMaxPrice(""); setRating("0"); setSpecification(""); setPage(1); }, [effectiveMode]);
   useEffect(() => { setPage(1); }, [queryCategory, searchTerm, minPrice, maxPrice, brand, rating, specification, sortBy]);
 
-  const updateSearch = (value: string) => {
-    setSearchTerm(value);
+  useEffect(() => {
     const params = new URLSearchParams(location.includes("?") ? location.split("?")[1] : "");
-    if (value.trim()) params.set("search", value.trim()); else params.delete("search");
-    navigate(params.toString() ? `/shop?${params.toString()}` : "/shop");
-  };
-  const selectCategory = (category: CatalogCategory) => { setFilter(category.slug); navigate(category.id === "all" ? "/shop" : `/shop?category=${encodeURIComponent(category.slug)}`); };
+    const setOrDelete = (key: string, value: string, defaultValue = "") => {
+      if (value && value !== defaultValue) params.set(key, value); else params.delete(key);
+    };
+    setOrDelete("category", filter, "all");
+    setOrDelete("search", searchTerm);
+    setOrDelete("minPrice", minPrice);
+    setOrDelete("maxPrice", maxPrice);
+    setOrDelete("brand", brand, "all");
+    setOrDelete("rating", rating, "0");
+    setOrDelete("specification", specification);
+    setOrDelete("sort", sortBy, "newest");
+    const nextLocation = params.toString() ? `/shop?${params.toString()}` : "/shop";
+    if (nextLocation !== location) navigate(nextLocation);
+  }, [filter, searchTerm, minPrice, maxPrice, brand, rating, specification, sortBy, location, navigate]);
+  const updateSearch = (value: string) => setSearchTerm(value);
+  const selectCategory = (category: CatalogCategory) => setFilter(category.slug);
   const handleAddToCart = async (product: Product) => { const variant = product.variants[0]; if (!variant) return; try { await addItem(variant.id, 1, effectiveMode === "personal" ? { handle: product.handle, title: product.title, images: product.images, variantId: variant.id, unitPrice: variant.price } : undefined); toast.success(`${product.title} added to cart!`); } catch (error) { toast.error(error instanceof Error ? error.message : "Unable to add this item to the cart."); } };
   const clearFilters = () => { setMinPrice(""); setMaxPrice(""); setBrand("all"); setRating("0"); setSpecification(""); };
 
