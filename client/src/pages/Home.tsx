@@ -117,6 +117,26 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Shop By Category Section */}
+        <ShopByCategory />
+
+        {/* CTA Section */}
+        <section className="py-20 bg-primary text-white">
+          <div className="container mx-auto px-4 text-center">
+            <h2 className="text-4xl font-bold mb-4">
+              Ready to Get Your Laptop Fixed?
+            </h2>
+            <p className="text-lg mb-8 text-white/90">
+              Book a service today and experience professional laptop care.
+            </p>
+            <Button
+              onClick={() => navigate("/services")}
+              className="bg-accent hover:bg-accent/90 text-foreground px-8 py-6 text-lg"
+            >
+              Book Service Now
+            </Button>
+          </div>
+        </section>
         {/* Services Overview */}
         <section className="py-20">
           <div className="container mx-auto px-4">
@@ -200,26 +220,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Shop By Category Section */}
-        <ShopByCategory />
-
-        {/* CTA Section */}
-        <section className="py-20 bg-primary text-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-4xl font-bold mb-4">
-              Ready to Get Your Laptop Fixed?
-            </h2>
-            <p className="text-lg mb-8 text-white/90">
-              Book a service today and experience professional laptop care.
-            </p>
-            <Button
-              onClick={() => navigate("/services")}
-              className="bg-accent hover:bg-accent/90 text-foreground px-8 py-6 text-lg"
-            >
-              Book Service Now
-            </Button>
-          </div>
-        </section>
       </main>
 
       <Footer />
