@@ -112,9 +112,14 @@ export async function listPersonalCategories() {
   ] as const;
   const existing = await db.select().from(personalCategories);
   for (const [name, slug] of mainCategories) {
-    const category = existing.find(item => item.name === name);
+    const normalizedName = name.trim().toLowerCase();
+    const category = existing.find(item => item.slug === slug || item.name.trim().toLowerCase() === normalizedName);
     if (!category) {
-      await db.insert(personalCategories).values({ name, slug, description: `Main category for ${name}`, parentId: null });
+      // The homepage and shop can request categories concurrently. MySQL's
+      // duplicate-key update makes this initializer safe to run repeatedly.
+      await db.insert(personalCategories).values({ name, slug, description: `Main category for ${name}`, parentId: null }).onDuplicateKeyUpdate({
+        set: { description: `Main category for ${name}`, parentId: null },
+      });
     } else if (category.parentId !== null) {
       await db.update(personalCategories).set({ parentId: null }).where(eq(personalCategories.id, category.id));
     }
