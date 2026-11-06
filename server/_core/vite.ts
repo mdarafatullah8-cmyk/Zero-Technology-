@@ -9,10 +9,10 @@ import viteConfig from "../../vite.config";
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
     middlewareMode: true,
-    // The browser reaches the app through the Express/WebDev preview on 3000.
-    // Without an explicit client port, Vite advertises its internal middleware
-    // port (5173), which makes the browser's HMR WebSocket fail remotely.
-    hmr: { server, clientPort: 3000 },
+    // The hosted WebDev preview does not reliably forward WebSocket upgrades.
+    // Disable the Vite HMR client so browsers do not repeatedly report a
+    // failed connection; the managed server still reloads on source changes.
+    hmr: false,
     allowedHosts: true as const,
   };
 
