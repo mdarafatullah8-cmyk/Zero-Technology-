@@ -4,10 +4,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Heart, ShoppingCart, ArrowLeft, Check, Video } from "lucide-react";
+import { Heart, ShoppingCart, ArrowLeft, Check, Video, ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { trpc } from "@/lib/trpc";
 import { selectPersonalVariant, toPersonalCartMetadata, toPersonalProduct } from "@/lib/personal";
+import { rankRelatedProducts } from "@/lib/recommendations";
 import { useCart } from "@/contexts/CartContext";
 import type { Product } from "@shared/commerce/types";
 
@@ -21,6 +22,17 @@ function productEmoji(product: Product) {
   return text.includes("battery") ? "🔋" : text.includes("display") || text.includes("screen") ? "🖥️" : "🔌";
 }
 
+type RecentView = { handle: string; title: string; imageUrl: string | null };
+
+function ProductRail({ title, subtitle, products, onOpen }: { title: string; subtitle: string; products: Product[]; onOpen: (product: Product) => void }) {
+  if (products.length === 0) return null;
+  const headingId = `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-heading`;
+  return <section className="mt-16 border-t border-border pt-12" aria-labelledby={headingId}>
+    <div className="mb-6 flex items-end justify-between gap-4"><div><p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary">For your next visit</p><h2 id={headingId} className="text-2xl font-black text-foreground md:text-3xl">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{subtitle}</p></div><ArrowRight className="hidden h-5 w-5 text-primary sm:block" /></div>
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-5">{products.map(item => { const image = item.images[0]; const brand = "brand" in item && typeof item.brand === "string" ? item.brand : undefined; return <Card key={item.id} className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border-border/80 bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><button type="button" onClick={() => onOpen(item)} className="flex h-full flex-col text-left"><div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-muted/50 p-3">{image ? <img src={image.url} alt={image.altText ?? item.title} className="h-full w-full object-contain transition group-hover:scale-105" /> : <span className="text-4xl">{productEmoji(item)}</span>}</div><div className="flex flex-1 flex-col p-3"><p className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-foreground">{item.title}</p>{brand && <p className="mt-1 truncate text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{brand}</p>}<p className="mt-auto pt-3 text-base font-black text-primary">{formatMoney(item.priceRange.min)}</p></div></button></Card>; })}</div>
+  </section>;
+}
+
 export default function ProductDetail() {
   const [, navigate] = useLocation();
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -28,15 +40,19 @@ export default function ProductDetail() {
   const { data: settings } = trpc.personal.settings.get.useQuery();
   const mode = settings?.commerceMode ?? "shopify";
   const { data: shopifyProduct, isLoading: shopifyLoading } = trpc.commerce.products.byHandle.useQuery({ handle }, { enabled: Boolean(handle) && mode === "shopify" });
+  const { data: shopifyProducts = [] } = trpc.commerce.products.list.useQuery({ first: 50 }, { enabled: mode === "shopify" });
   const { data: personalRecord, isLoading: personalLoading } = trpc.personal.products.byHandle.useQuery({ handle }, { enabled: Boolean(handle) && mode === "personal" });
+  const { data: personalProducts = [] } = trpc.personal.products.list.useQuery(undefined, { enabled: mode === "personal" });
   const product = mode === "personal" ? personalRecord ? toPersonalProduct(personalRecord) : undefined : shopifyProduct;
   const isLoading = mode === "personal" ? personalLoading : shopifyLoading;
+  const catalogProducts = useMemo(() => mode === "personal" ? personalProducts.map(toPersonalProduct) : shopifyProducts, [mode, personalProducts, shopifyProducts]);
   const { addItem, proceedToCheckout, loading } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
   const [selectedVariantIndex, setSelectedVariantIndex] = useState(0);
+  const [recentViews, setRecentViews] = useState<RecentView[]>([]);
 
   useEffect(() => {
     setQuantity(1);
@@ -44,6 +60,29 @@ export default function ProductDetail() {
     setSelectedMediaIndex(0);
     setSelectedVariantIndex(0);
   }, [handle, mode]);
+
+  useEffect(() => {
+    if (!product?.handle || typeof window === "undefined") return;
+    const entry: RecentView = { handle: product.handle, title: product.title, imageUrl: product.images[0]?.url ?? null };
+    try {
+      const saved = JSON.parse(window.localStorage.getItem("arman-recently-viewed") ?? "[]") as RecentView[];
+      const next = [entry, ...saved.filter(item => item.handle !== entry.handle)].slice(0, 8);
+      window.localStorage.setItem("arman-recently-viewed", JSON.stringify(next));
+      setRecentViews(next);
+    } catch {
+      setRecentViews([entry]);
+    }
+  }, [product?.handle, product?.title, product?.images]);
+
+  const relatedProducts = useMemo(() => {
+    if (!product) return [];
+    return rankRelatedProducts(catalogProducts, product);
+  }, [catalogProducts, product]);
+
+  const recentlyViewedProducts = useMemo(() => {
+    const byHandle = new Map(catalogProducts.map(item => [item.handle, item]));
+    return recentViews.filter(item => item.handle !== product?.handle).map(item => byHandle.get(item.handle)).filter((item): item is Product => Boolean(item)).slice(0, 5);
+  }, [catalogProducts, product?.handle, recentViews]);
 
   if (isLoading) return <div className="min-h-screen flex flex-col bg-background"><Header /><main className="flex-1 container py-20 text-center text-foreground/70">Loading product...</main><Footer /></div>;
   if (!product) return <div className="min-h-screen flex flex-col bg-background"><Header /><main className="flex-1 container py-20 text-center"><h1 className="text-3xl font-bold mb-4">Product Not Found</h1><Button onClick={() => navigate("/shop")}>Back to Shop</Button></main><Footer /></div>;
@@ -83,5 +122,7 @@ export default function ProductDetail() {
         <div className="flex flex-col sm:flex-row gap-3 mb-6"><Button onClick={handleBuyNow} disabled={!variant?.availableForSale || loading} className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground h-12 text-lg"><ShoppingCart size={20} className="mr-2" />Buy Now</Button><Button onClick={handleAddToCart} disabled={!variant?.availableForSale || loading} variant="outline" className="flex-1 h-12 text-lg"><ShoppingCart size={20} className="mr-2" />{addedToCart ? "Added!" : "Add to Cart"}</Button><button aria-label="Add to wishlist" onClick={() => setIsWishlisted(!isWishlisted)} className={`w-12 h-12 rounded-lg border border-border flex items-center justify-center transition-colors ${isWishlisted ? "bg-red-100 text-red-600" : "hover:bg-gray-100"}`}><Heart size={20} fill={isWishlisted ? "currentColor" : "none"} /></button></div>
         <Card className="border-blue-200 bg-blue-50 p-6"><h3 className="mb-4 font-bold">Product Details</h3><ul className="space-y-2 text-sm"><li className="flex justify-between"><span className="text-gray-600">Category:</span><span className="font-medium">{product.productType || (mode === "personal" ? "Personal Catalog" : "Laptop Accessories")}</span></li><li className="flex justify-between"><span className="text-gray-600">Availability:</span><span className="font-medium">{variant?.availableForSale ? "In Stock" : "Out of Stock"}</span></li>{mode === "personal" && personalSpecifications.map(specification => <li key={specification.label} className="flex justify-between gap-4"><span className="text-gray-600">{specification.label}:</span><span className="font-medium text-right">{specification.value}</span></li>)}</ul></Card>
       </div></div>
+    <ProductRail title="Recently Viewed" subtitle="Pick up where you left off with products you viewed recently." products={recentlyViewedProducts} onOpen={item => navigate(`/product?handle=${encodeURIComponent(item.handle)}`)} />
+    <ProductRail title="Suggested For You" subtitle="Related products selected from the same catalog category and product details." products={relatedProducts} onOpen={item => navigate(`/product?handle=${encodeURIComponent(item.handle)}`)} />
   </main><Footer /></div>;
 }
