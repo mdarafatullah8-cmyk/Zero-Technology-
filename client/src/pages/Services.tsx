@@ -251,7 +251,7 @@ export default function Services() {
                     className="mt-1"
                   />
                   <label htmlFor="consent" className="text-sm text-foreground">
-                    I understand that THESWEETLIE will take necessary precautions
+                    I understand that Zero Technology will take necessary precautions
                     to protect my data, but I acknowledge that data loss during
                     repair is rare but possible. I consent to proceed with the
                     service.

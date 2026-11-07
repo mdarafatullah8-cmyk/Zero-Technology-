@@ -124,10 +124,10 @@ export default function Contact() {
                     <div>
                       <h3 className="font-bold text-foreground mb-2">Email</h3>
                       <a
-                        href="mailto:info@pc-tech.com"
+                        href="mailto:info@zerotechnology.com"
                         className="text-foreground/70 hover:text-accent transition-colors"
                       >
-                        info@pc-tech.com
+                        info@zerotechnology.com
                       </a>
                     </div>
                   </div>

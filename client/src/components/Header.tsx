@@ -19,7 +19,7 @@ export default function Header() {
   const catalogMode = settings?.commerceMode ?? "personal";
   const { data: personalProducts = [] } = trpc.personal.products.list.useQuery(undefined, { enabled: catalogMode === "personal" });
   const { data: shopifyProducts = [] } = trpc.commerce.products.list.useQuery({ first: 50 }, { enabled: catalogMode === "shopify" });
-  const brandName = settings?.brandName || "THESWEETLIE";
+  const brandName = settings?.brandName || "Zero Technology";
   const brandTagline = settings?.brandTagline || "Laptop care";
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -95,7 +95,7 @@ export default function Header() {
 
             {/* Clothing Store Link */}
             <a
-              href="https://tslshop-qrpjfcof.manus.space/"
+              href="https://thesweetlie.com"
               target="_blank"
               rel="noopener noreferrer"
               className="hidden lg:inline-flex px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg transition-all duration-200 transform hover:scale-105 shadow-md"

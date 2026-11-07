@@ -87,7 +87,7 @@ export type InsertPersonalProduct = typeof personalProducts.$inferInsert;
 export const storeSettings = mysqlTable("store_settings", {
   id: int("id").primaryKey().default(1),
   commerceMode: mysqlEnum("commerceMode", ["shopify", "personal"]).default("shopify").notNull(),
-  brandName: varchar("brandName", { length: 120 }).default("THESWEETLIE").notNull(),
+  brandName: varchar("brandName", { length: 120 }).default("Zero Technology").notNull(),
   brandTagline: varchar("brandTagline", { length: 120 }).default("Laptop care").notNull(),
   brandLogoUrl: text("brandLogoUrl"),
   brandLogoKey: varchar("brandLogoKey", { length: 500 }),

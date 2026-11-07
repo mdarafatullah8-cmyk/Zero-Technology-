@@ -25,7 +25,7 @@ export default function ReturnPolicy() {
                     Product Returns
                   </h2>
                   <p>
-                    Products purchased from THESWEETLIE can be returned within
+                    Products purchased from Zero Technology can be returned within
                     7 days of purchase if they are unused and in original
                     condition with all packaging.
                   </p>
@@ -48,7 +48,7 @@ export default function ReturnPolicy() {
                     Return Process
                   </h2>
                   <ol className="list-decimal list-inside space-y-1">
-                    <li>Contact THESWEETLIE with your order details</li>
+                    <li>Contact Zero Technology with your order details</li>
                     <li>Obtain return authorization</li>
                     <li>Ship or bring the product to our service center</li>
                     <li>Product will be inspected</li>

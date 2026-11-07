@@ -5,7 +5,7 @@ import { trpc } from "@/lib/trpc";
 export default function Footer() {
   const [, navigate] = useLocation();
   const { data: settings } = trpc.personal.settings.get.useQuery();
-  const brandName = settings?.brandName || "THESWEETLIE";
+  const brandName = settings?.brandName || "Zero Technology";
   const brandTagline = settings?.brandTagline || "Laptop care";
 
   return (
@@ -21,7 +21,7 @@ export default function Footer() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gray-400">{brandTagline}</p>
               </div>
             </div>
-            <p className="text-gray-300 text-sm font-semibold mb-2">PC-TECH</p>
+            <p className="text-gray-300 text-sm font-semibold mb-2">Zero Technology</p>
             <p className="text-gray-300 text-sm">
               Expert laptop repair and genuine accessories in Feni, Bangladesh.
             </p>
@@ -37,6 +37,14 @@ export default function Footer() {
                   className="hover:text-accent transition-colors"
                 >
                   Services
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => navigate("/about")}
+                  className="hover:text-accent transition-colors"
+                >
+                  About Zero Technology
                 </button>
               </li>
               <li>
@@ -112,9 +120,26 @@ export default function Footer() {
               <p>📍 Shop No:70 Somobay Super Market Complex, 3 SSK Road, Feni</p>
               <p>📞 +880-1898-896050</p>
               <p>💬 WhatsApp: +880-1898-896050</p>
-              <p>✉️ info@pc-tech.com</p>
+              <p>✉️ info@zerotechnology.com</p>
             </div>
           </div>
+        </div>
+
+        {/* Sister brand */}
+        <div className="mb-8 rounded-2xl border border-white/15 bg-white/5 px-5 py-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-accent">Our sister concern</p>
+            <h2 className="mt-2 text-xl font-black text-white">TheSweetLie <span className="text-sm font-semibold text-gray-400">(TSL™)</span></h2>
+            <p className="mt-1 text-sm text-gray-300">Discover Our International Luxury Apparel &amp; Streetwear Brand</p>
+          </div>
+          <a
+            href="https://thesweetlie.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-black text-accent-foreground transition hover:bg-accent/85 sm:mt-0"
+          >
+            Explore TheSweetLie
+          </a>
         </div>
 
         {/* Social Links */}

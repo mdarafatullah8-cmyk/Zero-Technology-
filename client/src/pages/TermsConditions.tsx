@@ -25,7 +25,7 @@ export default function TermsConditions() {
                     Service Agreement
                   </h2>
                   <p>
-                    By using THESWEETLIE services, you agree to these terms and
+                    By using Zero Technology services, you agree to these terms and
                     conditions. Our services include laptop repair, accessory
                     sales, and upgrade services.
                   </p>
@@ -37,7 +37,7 @@ export default function TermsConditions() {
                   </h2>
                   <p>
                     Customers must provide accurate information about their
-                    devices. THESWEETLIE is not responsible for data loss,
+                    devices. Zero Technology is not responsible for data loss,
                     though we take all necessary precautions. A data loss
                     disclaimer must be signed before service commencement.
                   </p>
@@ -70,7 +70,7 @@ export default function TermsConditions() {
                     Liability
                   </h2>
                   <p>
-                    THESWEETLIE is not liable for any indirect or consequential
+                    Zero Technology is not liable for any indirect or consequential
                     damages. Our liability is limited to the cost of the
                     service provided.
                   </p>
@@ -91,7 +91,7 @@ export default function TermsConditions() {
                     Changes to Terms
                   </h2>
                   <p>
-                    THESWEETLIE reserves the right to modify these terms at any
+                    Zero Technology reserves the right to modify these terms at any
                     time. Continued use of services implies acceptance of
                     updated terms.
                   </p>

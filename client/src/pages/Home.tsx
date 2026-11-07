@@ -89,7 +89,7 @@ export default function Home() {
                     <div className="h-4 w-[110%] rounded-[50%] bg-slate-200/80 shadow-[0_10px_20px_rgba(0,0,0,0.25)]" />
                   </div>
                   <div className="absolute bottom-7 left-8 text-white">
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-200">PC-TECH</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-blue-200">Zero Technology</p>
                     <p className="mt-1 text-2xl font-black tracking-tight">Built to perform.</p>
                   </div>
                 </div>}
@@ -181,7 +181,7 @@ export default function Home() {
         <section className="py-20 bg-muted">
           <div className="container mx-auto px-4">
             <h2 className="text-4xl font-bold text-center mb-12 text-primary">
-              Why Choose THESWEETLIE?
+              Why Choose Zero Technology?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {[

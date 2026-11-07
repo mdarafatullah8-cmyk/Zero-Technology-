@@ -178,7 +178,7 @@ export default function BusinessInquiry() {
 
             <Card className="p-6 bg-primary/10 border-primary">
               <h3 className="font-bold text-primary mb-3">
-                Why Choose THESWEETLIE for Your Organization?
+                Why Choose Zero Technology for Your Organization?
               </h3>
               <ul className="space-y-2 text-foreground/70">
                 <li>✓ Customized service packages for your needs</li>

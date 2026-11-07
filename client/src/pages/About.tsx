@@ -40,7 +40,7 @@ export default function About() {
         <section className="py-12 bg-gradient-to-r from-primary/10 to-accent/10">
           <div className="container mx-auto px-4">
             <h1 className="text-4xl font-bold text-primary mb-4">
-              About THESWEETLIE
+              About Zero Technology
             </h1>
             <p className="text-lg text-foreground/70">
               Your trusted partner for laptop repair and genuine accessories.
@@ -53,7 +53,7 @@ export default function About() {
           <div className="container mx-auto px-4 max-w-3xl">
             <h2 className="text-3xl font-bold text-primary mb-6">Our Story</h2>
             <p className="text-foreground/80 mb-4 leading-relaxed">
-              THESWEETLIE was founded with a simple mission: to provide
+              Zero Technology was founded with a simple mission: to provide
               professional, trustworthy laptop repair services to the people of
               Feni, Bangladesh. We believe that every laptop deserves expert
               care, and every customer deserves transparency and reliability.
@@ -65,7 +65,7 @@ export default function About() {
               years of experience to every repair.
             </p>
             <p className="text-foreground/80 leading-relaxed">
-              Today, THESWEETLIE stands as a symbol of excellence in laptop
+              Today, Zero Technology stands as a symbol of excellence in laptop
               service, combining technical expertise with genuine care for our
               customers' devices and data.
             </p>
@@ -76,7 +76,7 @@ export default function About() {
         <section className="py-20 bg-muted">
           <div className="container mx-auto px-4">
             <h2 className="text-3xl font-bold text-center mb-12 text-primary">
-              Why Choose THESWEETLIE?
+              Why Choose Zero Technology?
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[

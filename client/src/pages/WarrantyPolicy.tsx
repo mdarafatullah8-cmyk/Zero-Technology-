@@ -25,7 +25,7 @@ export default function WarrantyPolicy() {
                     Repair Warranty
                   </h2>
                   <p>
-                    All repairs performed by THESWEETLIE come with a
+                    All repairs performed by Zero Technology come with a
                     comprehensive warranty covering the specific repair work
                     completed. Warranty period is typically 90 days from the
                     date of repair completion.
@@ -61,7 +61,7 @@ export default function WarrantyPolicy() {
                     Product Warranty
                   </h2>
                   <p>
-                    Accessories and upgrade parts sold by THESWEETLIE come with
+                    Accessories and upgrade parts sold by Zero Technology come with
                     manufacturer warranty. Warranty period varies by product and
                     is specified at the time of purchase.
                   </p>
@@ -72,7 +72,7 @@ export default function WarrantyPolicy() {
                     Warranty Claim Process
                   </h2>
                   <ol className="list-decimal list-inside space-y-1">
-                    <li>Contact THESWEETLIE with your Ticket ID</li>
+                    <li>Contact Zero Technology with your Ticket ID</li>
                     <li>Describe the issue in detail</li>
                     <li>Bring the device to our service center</li>
                     <li>We'll diagnose and repair at no additional cost</li>

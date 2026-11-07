@@ -97,7 +97,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   };
 
   const visibleGroups = toolGroups.map(group => ({ ...group, items: group.items.filter(item => item.label.toLowerCase().includes(search.toLowerCase())) })).filter(group => group.items.length > 0);
-  const brandName = settings?.brandName || "PC-TECH";
+  const brandName = settings?.brandName || "Zero Technology";
   const brandLogo = settings?.brandLogoUrl;
 
   return <div className="min-h-screen bg-[#f8f6f1] text-[#171717]">

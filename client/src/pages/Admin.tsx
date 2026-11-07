@@ -55,7 +55,7 @@ export default function Admin() {
   const [editingCategoryName, setEditingCategoryName] = useState("");
   const [editingCategorySlug, setEditingCategorySlug] = useState<string | null>(null);
   const [selectedProductIds, setSelectedProductIds] = useState<number[]>([]);
-  const [brandName, setBrandName] = useState("THESWEETLIE");
+  const [brandName, setBrandName] = useState("Zero Technology");
   const [brandTagline, setBrandTagline] = useState("Laptop care");
   const [logoDataUrl, setLogoDataUrl] = useState<string | null>(null);
   const [logoScale, setLogoScale] = useState(100);

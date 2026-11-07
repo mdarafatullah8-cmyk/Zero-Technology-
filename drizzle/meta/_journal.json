@@ -99,6 +99,13 @@
       "when": 1792247104357,
       "tag": "0013_volatile_wrecking_crew",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1794095141810,
+      "tag": "0014_familiar_cobalt_man",
+      "breakpoints": true
     }
   ]
 }

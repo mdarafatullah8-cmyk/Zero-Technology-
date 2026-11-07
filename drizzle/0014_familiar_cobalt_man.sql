@@ -1,0 +1,1 @@
+ALTER TABLE `store_settings` MODIFY COLUMN `brandName` varchar(120) NOT NULL DEFAULT 'Zero Technology';

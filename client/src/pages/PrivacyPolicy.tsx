@@ -25,7 +25,7 @@ export default function PrivacyPolicy() {
                     Data Collection
                   </h2>
                   <p>
-                    THESWEETLIE collects personal information necessary to
+                    Zero Technology collects personal information necessary to
                     provide repair and retail services, including:
                   </p>
                   <ul className="list-disc list-inside mt-2 space-y-1">
@@ -99,7 +99,7 @@ export default function PrivacyPolicy() {
                   </h2>
                   <p>
                     For privacy concerns, please contact us at
-                    info@thesweetlie.com
+                    info@zerotechnology.com
                   </p>
                 </div>
               </div>
