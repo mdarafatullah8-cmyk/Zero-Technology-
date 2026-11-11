@@ -1,0 +1,2 @@
+ALTER TABLE `store_settings` ADD `sisterBrandLogoFit` enum('contain','cover') DEFAULT 'contain' NOT NULL;--> statement-breakpoint
+ALTER TABLE `store_settings` ADD `sisterBrandLogoPosition` varchar(30) DEFAULT 'center center' NOT NULL;

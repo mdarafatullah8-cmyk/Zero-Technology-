@@ -309,9 +309,9 @@ export async function getStoreSettings() {
   const db = await getDb();
   const shopifyConfigured = Boolean(ENV.shopifyStoreDomain && ENV.shopifyStorefrontApiAccessToken);
   const defaultCommerceMode = shopifyConfigured ? "shopify" : "personal";
-  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "Zero Technology", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, sisterBrandLogoUrl: null, sisterBrandLogoKey: null, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, homepageHeroMediaUrl: null, homepageHeroMediaKey: null, homepageHeroMediaType: null, homepageHeroMediaName: null, updatedAt: new Date() };
+  if (!db) return { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "Zero Technology", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, sisterBrandLogoUrl: null, sisterBrandLogoKey: null, sisterBrandLogoFit: "contain" as const, sisterBrandLogoPosition: "center center", masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, homepageHeroMediaUrl: null, homepageHeroMediaKey: null, homepageHeroMediaType: null, homepageHeroMediaName: null, updatedAt: new Date() };
   const result = await db.select().from(storeSettings).where(eq(storeSettings.id, 1)).limit(1);
-  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "Zero Technology", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, sisterBrandLogoUrl: null, sisterBrandLogoKey: null, masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, homepageHeroMediaUrl: null, homepageHeroMediaKey: null, homepageHeroMediaType: null, homepageHeroMediaName: null, updatedAt: new Date() };
+  const settings = result[0] ?? { id: 1, commerceMode: defaultCommerceMode as "shopify" | "personal", brandName: "Zero Technology", brandTagline: "Laptop care", brandLogoUrl: null, brandLogoKey: null, brandLogoScale: 100, sisterBrandLogoUrl: null, sisterBrandLogoKey: null, sisterBrandLogoFit: "contain" as const, sisterBrandLogoPosition: "center center", masterOwnerName: null, masterOwnerEmail: null, masterOwnerPasswordHash: null, masterOwnerConfiguredAt: null, masterOwnerUpdatedByOpenId: null, secondMasterOwnerName: null, secondMasterOwnerEmail: null, secondMasterOwnerPasswordHash: null, secondMasterOwnerConfiguredAt: null, secondMasterOwnerUpdatedByOpenId: null, homepageHeroMediaUrl: null, homepageHeroMediaKey: null, homepageHeroMediaType: null, homepageHeroMediaName: null, updatedAt: new Date() };
   if (!settings.brandLogoScale) return { ...settings, brandLogoScale: 100 };
   return !shopifyConfigured && settings.commerceMode === "shopify" ? { ...settings, commerceMode: "personal" as const } : settings;
 }
@@ -345,17 +345,21 @@ export async function setStoreBrandSettings(input: { brandName: string; brandTag
   });
 }
 
-export async function setSisterBrandLogo(input: { url: string | null; key: string | null }) {
+export async function setSisterBrandLogo(input: { url: string | null; key: string | null; fit: "contain" | "cover"; position: string }) {
   const db = await getDb();
   if (!db) throw new Error("Database is not available");
   await db.insert(storeSettings).values({
     id: 1,
     sisterBrandLogoUrl: input.url,
     sisterBrandLogoKey: input.key,
+    sisterBrandLogoFit: input.fit,
+    sisterBrandLogoPosition: input.position,
   }).onDuplicateKeyUpdate({
     set: {
       sisterBrandLogoUrl: input.url,
       sisterBrandLogoKey: input.key,
+      sisterBrandLogoFit: input.fit,
+      sisterBrandLogoPosition: input.position,
     },
   });
 }

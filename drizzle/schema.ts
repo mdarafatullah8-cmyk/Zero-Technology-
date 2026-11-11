@@ -94,6 +94,8 @@ export const storeSettings = mysqlTable("store_settings", {
   brandLogoScale: int("brandLogoScale").default(100).notNull(),
   sisterBrandLogoUrl: text("sisterBrandLogoUrl"),
   sisterBrandLogoKey: varchar("sisterBrandLogoKey", { length: 500 }),
+  sisterBrandLogoFit: mysqlEnum("sisterBrandLogoFit", ["contain", "cover"]).default("contain").notNull(),
+  sisterBrandLogoPosition: varchar("sisterBrandLogoPosition", { length: 30 }).default("center center").notNull(),
   masterOwnerName: varchar("masterOwnerName", { length: 180 }),
   masterOwnerEmail: varchar("masterOwnerEmail", { length: 320 }),
   masterOwnerPasswordHash: varchar("masterOwnerPasswordHash", { length: 255 }),

@@ -37,9 +37,20 @@ describe("personal catalog authorization", () => {
     await expect(caller.personal.settings.setHeroMedia({ url: "/manus-storage/media-library/hero.gif", key: "media-library/hero.gif", type: "image", name: "hero.gif" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("blocks regular users from changing sister-brand logo presentation", async () => {
+    const caller = appRouter.createCaller(contextFor("user"));
+    await expect(caller.personal.settings.updateSisterBrandLogo({ fit: "cover", position: "center center" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
   it("rejects unsupported brand logo data before storage upload", async () => {
     const caller = appRouter.createCaller(contextFor("admin"));
     await expect(caller.personal.settings.updateBrand({ brandName: "PC-TECH", logoDataUrl: "data:text/plain;base64,SGVsbG8=" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("rejects unsupported sister-brand crop and alignment options", async () => {
+    const caller = appRouter.createCaller(contextFor("admin"));
+    await expect(caller.personal.settings.updateSisterBrandLogo({ fit: "stretch" as "contain", position: "center center" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.personal.settings.updateSisterBrandLogo({ fit: "cover", position: "diagonal" as "center center" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
   it("rejects duplicate SKU and barcode values but permits the current product", async () => {

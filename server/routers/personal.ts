@@ -285,19 +285,31 @@ export const personalRouter = router({
       return getStoreSettings();
     }),
     updateSisterBrandLogo: adminProcedure
-      .input(z.object({ logoDataUrl: z.string().max(12_000_000) }))
+      .input(z.object({
+        logoDataUrl: z.string().max(12_000_000).optional(),
+        fit: z.enum(["contain", "cover"]).default("contain"),
+        position: z.enum(["left top", "center top", "right top", "left center", "center center", "right center", "left bottom", "center bottom", "right bottom"]).default("center center"),
+      }))
       .mutation(async ({ input }) => {
-        const match = input.logoDataUrl.match(/^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/=]+)$/);
-        if (!match) throw new TRPCError({ code: "BAD_REQUEST", message: "Upload a PNG, JPEG, WebP, or SVG sister-brand logo." });
-        const [, contentType, encoded] = match;
-        const data = Buffer.from(encoded, "base64");
-        if (data.byteLength > 8 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "TheSweetLie logo must be smaller than 8 MB." });
-        const uploaded = await storagePut(`media-library/brand/sister/thesweetlie-${Date.now()}`, data, contentType);
-        await setSisterBrandLogo({ url: uploaded.url, key: uploaded.key });
+        const current = await getStoreSettings();
+        let url = current.sisterBrandLogoUrl;
+        let key = current.sisterBrandLogoKey;
+        if (input.logoDataUrl) {
+          const match = input.logoDataUrl.match(/^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/=]+)$/);
+          if (!match) throw new TRPCError({ code: "BAD_REQUEST", message: "Upload a PNG, JPEG, WebP, or SVG sister-brand logo." });
+          const [, contentType, encoded] = match;
+          const data = Buffer.from(encoded, "base64");
+          if (data.byteLength > 8 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "TheSweetLie logo must be smaller than 8 MB." });
+          const uploaded = await storagePut(`media-library/brand/sister/thesweetlie-${Date.now()}`, data, contentType);
+          url = uploaded.url;
+          key = uploaded.key;
+        }
+        await setSisterBrandLogo({ url, key, fit: input.fit, position: input.position });
         return getStoreSettings();
       }),
     removeSisterBrandLogo: adminProcedure.mutation(async () => {
-      await setSisterBrandLogo({ url: null, key: null });
+      const current = await getStoreSettings();
+      await setSisterBrandLogo({ url: null, key: null, fit: current.sisterBrandLogoFit, position: current.sisterBrandLogoPosition });
       return getStoreSettings();
     }),
     setHeroMedia: adminProcedure.input(z.object({
