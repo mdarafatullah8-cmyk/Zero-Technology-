@@ -127,10 +127,13 @@ export default function Footer() {
 
         {/* Sister brand */}
         <div className="mb-8 rounded-2xl border border-white/15 bg-white/5 px-5 py-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
-          <div>
+          <div className="flex min-w-0 items-center gap-4">
+            {settings?.sisterBrandLogoUrl ? <img src={settings.sisterBrandLogoUrl} alt="TheSweetLie (TSL) logo" className="h-14 w-28 shrink-0 rounded-lg bg-white/95 p-2 object-contain" /> : <div className="flex h-14 w-28 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 px-2 text-center text-sm font-black tracking-tight text-white">TheSweetLie <span className="ml-1 text-[10px] text-gray-400">TSL™</span></div>}
+            <div>
             <p className="text-xs font-black uppercase tracking-[0.2em] text-accent">Our sister concern</p>
             <h2 className="mt-2 text-xl font-black text-white">TheSweetLie <span className="text-sm font-semibold text-gray-400">(TSL™)</span></h2>
             <p className="mt-1 text-sm text-gray-300">Discover Our International Luxury Apparel &amp; Streetwear Brand</p>
+            </div>
           </div>
           <a
             href="https://thesweetlie.com"

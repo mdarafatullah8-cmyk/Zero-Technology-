@@ -20,6 +20,7 @@ import {
   seedDemoProductsForCategories,
   setMasterOwnerSettings,
   setSecondMasterOwnerSettings,
+  setSisterBrandLogo,
   setHomepageHeroMedia,
   setStoreCommerceMode,
   updatePersonalCategory,
@@ -281,6 +282,22 @@ export const personalRouter = router({
     removeBrandLogo: adminProcedure.mutation(async () => {
       const current = await getStoreSettings();
       await setStoreBrandSettings({ brandName: current.brandName, brandTagline: current.brandTagline, brandLogoUrl: null, brandLogoKey: null, brandLogoScale: current.brandLogoScale });
+      return getStoreSettings();
+    }),
+    updateSisterBrandLogo: adminProcedure
+      .input(z.object({ logoDataUrl: z.string().max(12_000_000) }))
+      .mutation(async ({ input }) => {
+        const match = input.logoDataUrl.match(/^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([A-Za-z0-9+/=]+)$/);
+        if (!match) throw new TRPCError({ code: "BAD_REQUEST", message: "Upload a PNG, JPEG, WebP, or SVG sister-brand logo." });
+        const [, contentType, encoded] = match;
+        const data = Buffer.from(encoded, "base64");
+        if (data.byteLength > 8 * 1024 * 1024) throw new TRPCError({ code: "BAD_REQUEST", message: "TheSweetLie logo must be smaller than 8 MB." });
+        const uploaded = await storagePut(`media-library/brand/sister/thesweetlie-${Date.now()}`, data, contentType);
+        await setSisterBrandLogo({ url: uploaded.url, key: uploaded.key });
+        return getStoreSettings();
+      }),
+    removeSisterBrandLogo: adminProcedure.mutation(async () => {
+      await setSisterBrandLogo({ url: null, key: null });
       return getStoreSettings();
     }),
     setHeroMedia: adminProcedure.input(z.object({
