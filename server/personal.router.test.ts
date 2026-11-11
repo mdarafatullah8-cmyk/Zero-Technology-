@@ -51,6 +51,7 @@ describe("personal catalog authorization", () => {
     const caller = appRouter.createCaller(contextFor("admin"));
     await expect(caller.personal.settings.updateSisterBrandLogo({ fit: "stretch" as "contain", position: "center center" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(caller.personal.settings.updateSisterBrandLogo({ fit: "cover", position: "diagonal" as "center center" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller.personal.settings.updateSisterBrandLogo({ fit: "contain", position: "center center", background: "solid" as "badge" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
   it("rejects duplicate SKU and barcode values but permits the current product", async () => {

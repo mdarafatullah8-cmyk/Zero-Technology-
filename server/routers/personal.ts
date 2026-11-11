@@ -289,6 +289,7 @@ export const personalRouter = router({
         logoDataUrl: z.string().max(12_000_000).optional(),
         fit: z.enum(["contain", "cover"]).default("contain"),
         position: z.enum(["left top", "center top", "right top", "left center", "center center", "right center", "left bottom", "center bottom", "right bottom"]).default("center center"),
+        background: z.enum(["badge", "transparent"]).default("badge"),
       }))
       .mutation(async ({ input }) => {
         const current = await getStoreSettings();
@@ -304,12 +305,12 @@ export const personalRouter = router({
           url = uploaded.url;
           key = uploaded.key;
         }
-        await setSisterBrandLogo({ url, key, fit: input.fit, position: input.position });
+        await setSisterBrandLogo({ url, key, fit: input.fit, position: input.position, background: input.background });
         return getStoreSettings();
       }),
     removeSisterBrandLogo: adminProcedure.mutation(async () => {
       const current = await getStoreSettings();
-      await setSisterBrandLogo({ url: null, key: null, fit: current.sisterBrandLogoFit, position: current.sisterBrandLogoPosition });
+      await setSisterBrandLogo({ url: null, key: null, fit: current.sisterBrandLogoFit, position: current.sisterBrandLogoPosition, background: current.sisterBrandLogoBackground });
       return getStoreSettings();
     }),
     setHeroMedia: adminProcedure.input(z.object({

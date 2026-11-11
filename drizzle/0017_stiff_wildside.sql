@@ -1,0 +1,1 @@
+ALTER TABLE `store_settings` ADD `sisterBrandLogoBackground` enum('badge','transparent') DEFAULT 'badge' NOT NULL;

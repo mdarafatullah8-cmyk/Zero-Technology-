@@ -120,6 +120,13 @@
       "when": 1794405538888,
       "tag": "0016_vengeful_warbound",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1794406299914,
+      "tag": "0017_stiff_wildside",
+      "breakpoints": true
     }
   ]
 }
