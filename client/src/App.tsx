@@ -22,6 +22,7 @@ import ReturnPolicy from "./pages/ReturnPolicy";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import ProductDetail from "./pages/ProductDetail";
+import Account from "./pages/Account";
 import Admin from "./pages/Admin";
 import Analytics from "./pages/Analytics";
 import HomepageContent from "./pages/HomepageContent";
@@ -33,6 +34,7 @@ function Router() {
     <Switch>
       <Route path={"/"} component={Home} />
       <Route path={"/product"} component={ProductDetail} />
+      <Route path={"/account"} component={Account} />
       <Route path={"/services"} component={Services} />
       <Route path={"/shop"} component={Shop} />
       <Route path={"/about"} component={About} />

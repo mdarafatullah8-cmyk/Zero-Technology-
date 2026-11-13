@@ -79,7 +79,7 @@ export default function Header() {
             </form>
 
             {/* User Profile */}
-            <button onClick={() => user?.role === "admin" ? navigate("/admin") : startLogin()} aria-label={user?.role === "admin" ? "Open owner dashboard" : "Sign in"} className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-muted hover:bg-muted/80 transition-colors">
+            <button onClick={() => user ? navigate(user.role === "admin" ? "/admin" : "/account") : startLogin()} aria-label={user ? (user.role === "admin" ? "Open owner dashboard" : "Open buyer profile") : "Sign in"} className="hidden sm:flex items-center justify-center w-10 h-10 rounded-full bg-muted hover:bg-muted/80 transition-colors">
               <User size={18} className="text-foreground" />
             </button>
 
