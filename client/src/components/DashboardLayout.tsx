@@ -102,7 +102,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return <div className="min-h-screen bg-[#f8f6f1] text-[#171717]">
     <header className="sticky top-0 z-50 flex h-[74px] items-center gap-4 border-b border-black/10 bg-[#fdfcf9]/95 px-4 backdrop-blur md:px-8">
-      <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setMobileOpen(true)} aria-label="Open dashboard navigation"><Menu className="h-5 w-5" /></Button>
+      <Button variant="ghost" size="icon" className="shrink-0" onClick={() => { if (window.innerWidth >= 768) setCollapsed(value => !value); else setMobileOpen(true); }} aria-label={collapsed ? "Expand dashboard navigation" : "Open dashboard navigation"}><Menu className="h-5 w-5" /></Button>
       <button type="button" onClick={() => goToTool("overview")} className="flex min-w-[190px] items-center gap-3 text-left">
         {brandLogo ? <img src={brandLogo} alt={`${brandName} logo`} className="h-10 w-10 rounded-lg object-contain" style={{ transform: `scale(${(settings?.brandLogoScale ?? 100) / 100})` }} /> : <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-black text-white"><Store className="h-5 w-5" /></div>}
         <span className="hidden text-lg font-bold tracking-tight sm:block">{brandName}</span>
