@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { startLogin } from "@/const";
 import { Button } from "@/components/ui/button";
-import { Menu, X, ShoppingCart, User, Search, Store, Laptop } from "lucide-react";
+import { Menu, X, ShoppingCart, User, Search, Store, Laptop, ExternalLink } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { trpc } from "@/lib/trpc";
 
@@ -138,6 +138,16 @@ export default function Header() {
                 {item.label}
               </button>
             ))}
+            <a
+              href="https://thesweetlie.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setIsMenuOpen(false)}
+              className="mt-1 flex items-center justify-between rounded-xl border-t border-border px-4 py-3 text-left text-sm font-bold text-primary transition-colors hover:bg-primary/10"
+            >
+              <span>{language === "en" ? "Sister Brands — TheSweetLie" : "সিস্টার ব্র্যান্ড — TheSweetLie"}</span>
+              <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
             <button
               type="button"
               onClick={() => {
