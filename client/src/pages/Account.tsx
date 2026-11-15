@@ -66,6 +66,24 @@ function emptyAddress(): DeliveryAddress {
   return { id: `address-${Date.now()}`, label: "Home", address: "", city: "Feni", zipCode: "" };
 }
 
+function addDays(date: Date, days: number) {
+  const result = new Date(date);
+  result.setDate(result.getDate() + days);
+  return result;
+}
+
+function formatShortDate(date: Date) {
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
+function deliveryEstimate(status: string, createdAt: Date | string) {
+  const orderedAt = new Date(createdAt);
+  if (status === "completed") return `Delivered ${formatShortDate(orderedAt)}`;
+  const start = addDays(orderedAt, status === "new" ? 4 : 2);
+  const end = addDays(orderedAt, status === "new" ? 6 : 4);
+  return `${formatShortDate(start)} – ${formatShortDate(end)}`;
+}
+
 export default function Account() {
   const [, navigate] = useLocation();
   const { user, loading, logout } = useAuth();
@@ -137,7 +155,7 @@ export default function Account() {
         const steps = ["Placed", "Processing", "Completed"];
         return <div key={order.id} role="button" tabIndex={0} onClick={() => setExpandedOrderIds(current => expanded ? current.filter(id => id !== order.id) : [...current, order.id])} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setExpandedOrderIds(current => expanded ? current.filter(id => id !== order.id) : [...current, order.id]); } }} className="cursor-pointer rounded-2xl border bg-muted/20 p-4 outline-none transition hover:border-primary/40 hover:shadow-sm focus:ring-2 focus:ring-primary/30">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Order {order.orderNumber}</p><p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground"><Clock3 className="h-4 w-4" />{new Date(order.createdAt).toLocaleString()}</p><p className="mt-2 text-xs font-semibold text-primary">{expanded ? "Hide purchased items" : "Click to view purchased items"}</p></div><span className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-bold capitalize ${statusStyles[order.status] ?? "bg-muted text-foreground"}`}>{order.status}</span></div>
-          {order.status === "cancelled" ? <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">This order was cancelled.</div> : <div className="mt-5"><div className="relative h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${Math.max(0, ((progress - 1) / 2) * 100)}%` }} /></div><div className="mt-2 grid grid-cols-3 text-[11px] font-semibold text-muted-foreground">{steps.map((step, index) => <span key={step} className={index < progress ? "text-primary" : ""}>{step}</span>)}</div></div>}
+          {order.status === "cancelled" ? <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700">This order was cancelled.</div> : <div className="mt-5"><div className="relative h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-primary transition-all" style={{ width: `${Math.max(0, ((progress - 1) / 2) * 100)}%` }} /></div><div className="mt-2 grid grid-cols-3 text-[11px] font-semibold text-muted-foreground">{steps.map((step, index) => <span key={step} className={index < progress ? "text-primary" : ""}>{step}</span>)}</div><p className="mt-3 text-xs font-semibold text-primary">Estimated delivery: {deliveryEstimate(order.status, order.createdAt)}</p></div>}
           <div className="mt-4 flex flex-col gap-3 border-t pt-4 text-sm sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-foreground">{items.length} item{items.length === 1 ? "" : "s"}</p><p className="text-muted-foreground">Delivery to {order.city}, {order.zipCode}</p></div><p className="text-lg font-black text-primary">{formatOrderTotal(order.totalCents, order.currency)}</p></div>
           {expanded && <div className="mt-4 space-y-2 border-t pt-4"><p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Purchased items</p>{items.map((item, index) => <div key={`${order.id}-${index}`} className="flex flex-col gap-1 rounded-xl bg-white p-3 text-sm sm:flex-row sm:items-center sm:justify-between"><div><p className="font-semibold text-foreground">{item.productTitle}</p>{item.variantTitle && item.variantTitle !== "Default Title" ? <p className="text-xs text-muted-foreground">{item.variantTitle}</p> : null}</div><div className="flex items-center gap-4 text-muted-foreground"><span>Qty: {item.quantity}</span><span className="font-semibold text-foreground">{item.lineTotal?.currencyCode} {item.lineTotal?.amount}</span></div></div>)}</div>}
         </div>;
