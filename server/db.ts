@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertPersonalCategory,
@@ -97,6 +97,12 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function updateUserProfile(openId: string, input: { phone: string | null; deliveryAddressesJson: string }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database is not available");
+  await db.update(users).set(input).where(eq(users.openId, openId));
 }
 
 export async function listPersonalCategories() {
@@ -463,6 +469,14 @@ export async function listPersonalOrders() {
   const db = await getDb();
   if (!db) return [];
   return db.select().from(personalOrders).orderBy(desc(personalOrders.createdAt));
+}
+
+export async function listPersonalOrdersByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return db.select().from(personalOrders)
+    .where(sql`LOWER(${personalOrders.email}) = ${email.trim().toLowerCase()}`)
+    .orderBy(desc(personalOrders.createdAt));
 }
 
 export async function updatePersonalOrderStatus(id: number, status: "new" | "processing" | "completed" | "cancelled") {

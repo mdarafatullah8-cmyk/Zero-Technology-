@@ -26,9 +26,12 @@ import {
   updatePersonalCategory,
   updatePersonalProduct,
   listPersonalOrders,
+  listPersonalOrdersByEmail,
   updatePersonalOrderStatus,
+  getUserByOpenId,
+  updateUserProfile,
 } from "../db";
-import { adminProcedure, publicProcedure, router } from "../_core/trpc";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "../_core/trpc";
 import { storagePut } from "../storage";
 import { ENV } from "../_core/env";
 import { hashOwnerPassword, verifyOwnerPassword } from "../owner-security";
@@ -114,6 +117,19 @@ const personalOrderInput = z.object({
   items: z.array(orderItemSchema).min(1).max(50),
   totalCents: z.number().int().positive(),
   currency: z.string().length(3),
+});
+
+const deliveryAddressSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  label: z.string().trim().min(1).max(80),
+  address: z.string().trim().min(1).max(2000),
+  city: z.string().trim().min(1).max(120),
+  zipCode: z.string().trim().min(1).max(30),
+});
+
+const buyerProfilePatch = z.object({
+  phone: z.string().trim().max(40).nullable(),
+  addresses: z.array(deliveryAddressSchema).max(5),
 });
 
 const categoryPatch = categoryInput.partial();
@@ -377,6 +393,23 @@ export const personalRouter = router({
       }),
     }),
   }),
+  profile: router({
+    get: protectedProcedure.query(async ({ ctx }) => {
+      const profile = await getUserByOpenId(ctx.user.openId);
+      let addresses: Array<z.infer<typeof deliveryAddressSchema>> = [];
+      try {
+        const parsed = profile?.deliveryAddressesJson ? JSON.parse(profile.deliveryAddressesJson) : [];
+        if (Array.isArray(parsed)) addresses = parsed.filter(item => deliveryAddressSchema.safeParse(item).success);
+      } catch {
+        addresses = [];
+      }
+      return { phone: profile?.phone ?? null, addresses };
+    }),
+    update: protectedProcedure.input(buyerProfilePatch).mutation(async ({ ctx, input }) => {
+      await updateUserProfile(ctx.user.openId, { phone: input.phone || null, deliveryAddressesJson: JSON.stringify(input.addresses) });
+      return input;
+    }),
+  }),
   categories: router({
     list: publicProcedure.query(() => listPersonalCategories()),
     create: adminProcedure.input(categoryInput).mutation(async ({ input }) => {
@@ -411,6 +444,10 @@ export const personalRouter = router({
       })
     ),
     list: adminProcedure.query(() => listPersonalOrders()),
+    mine: protectedProcedure.query(({ ctx }) => {
+      if (!ctx.user.email) return [];
+      return listPersonalOrdersByEmail(ctx.user.email);
+    }),
     updateStatus: adminProcedure
       .input(z.object({ id: z.number().int().positive(), status: z.enum(["new", "processing", "completed", "cancelled"]) }))
       .mutation(({ input }) => updatePersonalOrderStatus(input.id, input.status)),

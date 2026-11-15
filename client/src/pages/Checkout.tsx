@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,6 +10,7 @@ import { useCart } from "@/contexts/CartContext";
 import { trpc } from "@/lib/trpc";
 import type { Money } from "@shared/commerce/types";
 import { canProceedToCheckout } from "@/lib/commerce-mode";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 type PaymentMethod = "bkash" | "nagad" | "rocket" | "cod";
 
@@ -18,7 +19,9 @@ function formatMoney(money: Money) { const amount = Number(money.amount).toLocal
 export default function Checkout() {
   const [, navigate] = useLocation();
   const { cart, proceedToCheckout, clearCart, loading } = useCart();
+  const { user } = useAuth();
   const { data: settings } = trpc.personal.settings.get.useQuery();
+  const { data: buyerProfile } = trpc.personal.profile.get.useQuery(undefined, { enabled: Boolean(user), retry: false });
   const mode = settings?.commerceMode ?? "shopify";
   const createOrder = trpc.personal.orders.create.useMutation();
   const [submitted, setSubmitted] = useState(false);
@@ -26,6 +29,20 @@ export default function Checkout() {
   const [formData, setFormData] = useState<{ name: string; email: string; phone: string; address: string; city: string; zipCode: string; paymentMethod: PaymentMethod }>({ name: "", email: "", phone: "", address: "", city: "Feni", zipCode: "", paymentMethod: "cod" });
   const items = cart?.items ?? [];
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => setFormData((current) => ({ ...current, [event.target.name]: event.target.value }));
+
+  useEffect(() => {
+    const primaryAddress = buyerProfile?.addresses?.[0];
+    if (!user && !primaryAddress && !buyerProfile?.phone) return;
+    setFormData(current => ({
+      ...current,
+      name: current.name || user?.name || "",
+      email: current.email || user?.email || "",
+      phone: current.phone || buyerProfile?.phone || "",
+      address: current.address || primaryAddress?.address || "",
+      city: current.city !== "Feni" ? current.city : (primaryAddress?.city || current.city),
+      zipCode: current.zipCode || primaryAddress?.zipCode || "",
+    }));
+  }, [buyerProfile, user]);
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();

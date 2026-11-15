@@ -127,6 +127,13 @@
       "when": 1794406299914,
       "tag": "0017_stiff_wildside",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1794733044438,
+      "tag": "0018_motionless_tusk",
+      "breakpoints": true
     }
   ]
 }
