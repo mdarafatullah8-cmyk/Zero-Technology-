@@ -42,7 +42,11 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx?v=${nanoid()}"`
       );
       const page = await vite.transformIndexHtml(url, template);
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      // WebDev forwards HTTP but does not reliably forward Vite's HMR WebSocket.
+      // hmr:false stops the server, but Vite may still inject /@vite/client;
+      // remove that client so hosted browsers do not connect to localhost:5173.
+      const hostedPage = page.replace(/<script[^>]+src=["']\/@vite\/client["'][^>]*><\/script>\s*/g, "");
+      res.status(200).set({ "Content-Type": "text/html" }).end(hostedPage);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
