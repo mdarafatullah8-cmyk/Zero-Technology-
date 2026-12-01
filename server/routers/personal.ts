@@ -113,6 +113,7 @@ const personalOrderInput = z.object({
   address: z.string().trim().min(1).max(2000),
   city: z.string().trim().min(1).max(120),
   zipCode: z.string().trim().min(1).max(30),
+  deliveryInstructions: z.string().trim().max(1000).optional().default(""),
   paymentMethod: z.enum(["bkash", "nagad", "rocket", "cod"]),
   items: z.array(orderItemSchema).min(1).max(50),
   totalCents: z.number().int().positive(),
@@ -125,6 +126,7 @@ const deliveryAddressSchema = z.object({
   address: z.string().trim().min(1).max(2000),
   city: z.string().trim().min(1).max(120),
   zipCode: z.string().trim().min(1).max(30),
+  instructions: z.string().trim().max(1000).optional().default(""),
 });
 
 const buyerProfilePatch = z.object({
@@ -436,6 +438,7 @@ export const personalRouter = router({
         address: input.address,
         city: input.city,
         zipCode: input.zipCode,
+        deliveryInstructions: input.deliveryInstructions || null,
         paymentMethod: input.paymentMethod,
         itemsJson: JSON.stringify(input.items),
         totalCents: input.totalCents,

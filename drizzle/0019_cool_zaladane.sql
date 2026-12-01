@@ -1,0 +1,1 @@
+ALTER TABLE `personal_orders` ADD `deliveryInstructions` text;

@@ -128,6 +128,7 @@ export const personalOrders = mysqlTable("personal_orders", {
   address: text("address").notNull(),
   city: varchar("city", { length: 120 }).notNull(),
   zipCode: varchar("zipCode", { length: 30 }).notNull(),
+  deliveryInstructions: text("deliveryInstructions"),
   paymentMethod: varchar("paymentMethod", { length: 40 }).notNull(),
   itemsJson: text("itemsJson").notNull(),
   totalCents: int("totalCents").notNull(),
