@@ -126,7 +126,13 @@ export default function Footer() {
         </div>
 
         {/* Sister brand */}
-        <div className="mb-8 rounded-2xl border border-white/15 bg-white/5 px-5 py-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <a
+          href="https://thesweetlie.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Visit TheSweetLie, our sister concern"
+          className="group mb-8 block rounded-2xl border border-white/15 bg-white/5 px-5 py-5 transition hover:border-accent/60 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:flex sm:items-center sm:justify-between sm:gap-6"
+        >
           <div className="flex min-w-0 items-center gap-4">
             {settings?.sisterBrandLogoUrl ? <div className={`h-20 w-20 shrink-0 overflow-hidden ${settings.sisterBrandLogoBackground === "transparent" ? "rounded-xl" : "rounded-full border-2 border-white/70 bg-white shadow-[0_4px_18px_rgba(0,0,0,0.22)]"}`}><img src={settings.sisterBrandLogoUrl} alt="TheSweetLie (TSL) logo" className="h-full w-full" style={{ objectFit: settings.sisterBrandLogoFit ?? "contain", objectPosition: settings.sisterBrandLogoPosition ?? "center center" }} /></div> : <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-white/20 bg-white/10 px-2 text-center text-sm font-black tracking-tight text-white">TSL<span className="ml-1 text-[10px] text-gray-400">™</span></div>}
             <div>
@@ -135,15 +141,10 @@ export default function Footer() {
             <p className="mt-1 text-sm text-gray-300">Discover Our International Luxury Apparel &amp; Streetwear Brand</p>
             </div>
           </div>
-          <a
-            href="https://thesweetlie.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-black text-accent-foreground transition hover:bg-accent/85 sm:mt-0"
-          >
+          <span className="mt-4 inline-flex shrink-0 items-center justify-center rounded-xl bg-accent px-5 py-3 text-sm font-black text-accent-foreground transition group-hover:bg-accent/85 sm:mt-0">
             Explore TheSweetLie
-          </a>
-        </div>
+          </span>
+        </a>
 
         {/* Social Links */}
         <div className="border-t border-gray-700 pt-8 flex items-center justify-between flex-wrap gap-4">
