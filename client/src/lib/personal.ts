@@ -11,6 +11,9 @@ export type PersonalCatalogMeta = {
   saleStartsAt?: Date | string | null;
   saleEndsAt?: Date | string | null;
   ratingBps: number;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  seoKeywords?: string | null;
   specifications: Array<{ label: string; value: string }>;
   gallery: CatalogMedia[];
 };
@@ -19,19 +22,14 @@ type PersonalProductRecord = {
   id: number; title: string; titleBn?: string | null; titlePl?: string | null; handle: string; description: string | null; descriptionBn?: string | null; descriptionPl?: string | null; detailsJson?: string | null; brand?: string | null; sku?: string | null;
   priceCents: number; priceUsdCents?: number | null; priceBdtCents?: number | null; discountCents?: number; currency: string; saleType?: string | null; saleValue?: number | null; saleStartsAt?: Date | string | null; saleEndsAt?: Date | string | null; imageUrl: string | null; galleryJson?: string | null;
   categoryId: number | null; specificationsJson?: string | null; variantsJson?: string | null; sizesJson?: string | null; colorsJson?: string | null; variantInventoryJson?: string | null; ratingBps?: number;
-  inventory: number; available: number; warranty: string | null;
+  inventory: number; available: number; warranty: string | null; seoTitle?: string | null; seoDescription?: string | null; seoKeywords?: string | null;
 };
 
 const parseJson = <T,>(value: string | null, fallback: T): T => { try { return value ? JSON.parse(value) as T : fallback; } catch { return fallback; } };
 const sanitizeRichText = (value: string) => sanitizeHtml(value, { allowedTags: ["p", "br", "strong", "b", "em", "i", "h3", "ul", "ol", "li"], allowedAttributes: {}, allowedSchemes: [] });
 
-export function selectPersonalVariant(product: Product, index: number) {
-  return product.variants[index] ?? product.variants[0];
-}
-
-export function toPersonalCartMetadata(product: Product, variant: Product["variants"][number]) {
-  return { handle: product.handle, title: product.title, images: product.images, variantId: variant.id, unitPrice: variant.price };
-}
+export function selectPersonalVariant(product: Product, index: number) { return product.variants[index] ?? product.variants[0]; }
+export function toPersonalCartMetadata(product: Product, variant: Product["variants"][number]) { return { handle: product.handle, title: product.title, images: product.images, variantId: variant.id, unitPrice: variant.price }; }
 
 export function toPersonalProduct(record: PersonalProductRecord): Product & PersonalCatalogMeta {
   const now = Date.now();
@@ -57,6 +55,7 @@ export function toPersonalProduct(record: PersonalProductRecord): Product & Pers
     tags: [record.categoryId ? `personal-category:${record.categoryId}` : "", record.brand ? `brand:${record.brand}` : ""].filter(Boolean),
     images: image ? [image] : [], priceRange: { min: productVariants[0].price, max: productVariants[productVariants.length - 1].price }, options: [], variants: productVariants,
     brand: record.brand ?? null, sku: record.sku ?? null, discountCents, ratingBps,
+    seoTitle: record.seoTitle ?? null, seoDescription: record.seoDescription ?? null, seoKeywords: record.seoKeywords ?? null,
     specifications: parseJson(record.specificationsJson ?? null, []), gallery,
   } as Product & PersonalCatalogMeta;
 }

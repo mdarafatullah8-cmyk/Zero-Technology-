@@ -23,6 +23,7 @@ import {
   setSisterBrandLogo,
   setHomepageHeroMedia,
   setStoreCommerceMode,
+  setStoreSeoSettings,
   updatePersonalCategory,
   updatePersonalProduct,
   listPersonalOrders,
@@ -96,6 +97,9 @@ const productInput = z.object({
   colors: z.array(z.string().trim().min(1).max(80)).max(100).optional().default([]),
   variantInventory: z.array(z.object({ size: z.string().trim().max(80), color: z.string().trim().max(80), inventory: z.number().int().min(0).max(1_000_000), sku: z.string().trim().max(120).optional() })).max(500).optional().default([]),
   ratingBps: z.number().int().min(0).max(500).default(0),
+  seoTitle: z.string().trim().max(180).optional(),
+  seoDescription: z.string().trim().max(320).optional(),
+  seoKeywords: z.string().trim().max(12000).optional(),
 });
 
 const orderItemSchema = z.object({
@@ -210,8 +214,8 @@ async function resolveUniqueProductHandle(handle: string, ignoreId?: number) {
   }
 }
 
-function normalizeProduct(input: ProductInput) {
-  const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
+export function normalizeProduct(input: ProductInput) {
+  const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, seoTitle, seoDescription, seoKeywords, ...rest } = input;
   return {
     ...rest,
     titleBn: titleBn || null,
@@ -224,6 +228,9 @@ function normalizeProduct(input: ProductInput) {
     brand: brand || null,
     sku: sku || null,
     barcode: barcode || null,
+    seoTitle: seoTitle || null,
+    seoDescription: seoDescription || null,
+    seoKeywords: seoKeywords || null,
     galleryJson: JSON.stringify(gallery ?? []),
     specificationsJson: JSON.stringify(specifications ?? []),
     variantsJson: JSON.stringify(variants ?? []),
@@ -238,7 +245,7 @@ function normalizeProduct(input: ProductInput) {
 }
 
 function normalizeProductPatch(input: ProductPatch) {
-  const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, ...rest } = input;
+  const { gallery, specifications, variants, sizes, colors, variantInventory, details, available, imageUrl, description, descriptionBn, descriptionPl, warranty, brand, sku, barcode, titleBn, titlePl, saleStartsAt, saleEndsAt, autoGenerateCodes: _autoGenerateCodes, seoTitle, seoDescription, seoKeywords, ...rest } = input;
   return {
     ...rest,
     ...(titleBn === undefined ? {} : { titleBn: titleBn || null }),
@@ -251,6 +258,9 @@ function normalizeProductPatch(input: ProductPatch) {
     ...(brand === undefined ? {} : { brand: brand || null }),
     ...(sku === undefined ? {} : { sku: sku || null }),
     ...(barcode === undefined ? {} : { barcode: barcode || null }),
+    ...(seoTitle === undefined ? {} : { seoTitle: seoTitle || null }),
+    ...(seoDescription === undefined ? {} : { seoDescription: seoDescription || null }),
+    ...(seoKeywords === undefined ? {} : { seoKeywords: seoKeywords || null }),
     ...(gallery === undefined ? {} : { galleryJson: JSON.stringify(gallery) }),
     ...(specifications === undefined ? {} : { specificationsJson: JSON.stringify(specifications) }),
     ...(variants === undefined ? {} : { variantsJson: JSON.stringify(variants) }),
@@ -343,6 +353,13 @@ export const personalRouter = router({
     removeHeroMedia: adminProcedure.mutation(async () => {
       await setHomepageHeroMedia({ url: null, key: null, type: null, name: null });
       return getStoreSettings();
+    }),
+    seo: router({
+      get: publicProcedure.query(() => getStoreSettings()),
+      update: adminProcedure.input(z.object({ seoTitle: z.string().trim().min(1).max(180), seoDescription: z.string().trim().min(1).max(320), keywords: z.array(z.string().trim().min(1).max(120)).max(1000) })).mutation(async ({ input }) => {
+        await setStoreSeoSettings({ seoTitle: input.seoTitle, seoDescription: input.seoDescription, seoKeywordsJson: JSON.stringify(input.keywords) });
+        return getStoreSettings();
+      }),
     }),
     masterOwner: router({
       get: adminProcedure.query(async ({ ctx }) => {

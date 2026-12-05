@@ -141,6 +141,13 @@
       "when": 1796137616035,
       "tag": "0019_cool_zaladane",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1796138338489,
+      "tag": "0020_good_bastion",
+      "breakpoints": true
     }
   ]
 }

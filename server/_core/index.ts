@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
+import { getStoreSettings, listPersonalProducts, listPersonalCategories } from "../db";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 
@@ -36,6 +37,16 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  app.get("/robots.txt", (_req, res) => {
+    res.type("text/plain").send("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: /sitemap.xml\n");
+  });
+  app.get("/sitemap.xml", async (req, res) => {
+    const base = `${req.protocol}://${req.get("host")}`;
+    const [categories, products] = await Promise.all([listPersonalCategories(), listPersonalProducts()]);
+    const urls = ["/", "/shop", "/services", "/about", "/contact", "/faq", ...categories.map(item => `/shop?category=${item.id}`), ...products.filter(item => item.available).map(item => `/product?handle=${encodeURIComponent(item.handle)}`)];
+    const body = urls.map(url => `<url><loc>${base}${url}</loc></url>`).join("");
+    res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`);
+  });
   // tRPC API
   app.use(
     "/api/trpc",

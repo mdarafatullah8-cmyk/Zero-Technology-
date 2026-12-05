@@ -73,6 +73,9 @@ export const personalProducts = mysqlTable("personal_products", {
   colorsJson: text("colorsJson"),
   variantInventoryJson: text("variantInventoryJson"),
   ratingBps: int("ratingBps").default(0).notNull(),
+  seoTitle: varchar("seoTitle", { length: 180 }),
+  seoDescription: varchar("seoDescription", { length: 320 }),
+  seoKeywords: text("seoKeywords"),
   inventory: int("inventory").default(0).notNull(),
   available: int("available").default(1).notNull(),
   warranty: varchar("warranty", { length: 120 }),
@@ -113,6 +116,9 @@ export const storeSettings = mysqlTable("store_settings", {
   homepageHeroMediaKey: varchar("homepageHeroMediaKey", { length: 500 }),
   homepageHeroMediaType: varchar("homepageHeroMediaType", { length: 20 }),
   homepageHeroMediaName: varchar("homepageHeroMediaName", { length: 180 }),
+  seoTitle: varchar("seoTitle", { length: 180 }).default("Zero Technology | Laptop Repair, Accessories & Genuine Parts"),
+  seoDescription: varchar("seoDescription", { length: 320 }).default("Zero Technology provides laptop repair, genuine accessories, upgrades, batteries, chargers, storage, and certified service in Bangladesh."),
+  seoKeywords: text("seoKeywords"),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 

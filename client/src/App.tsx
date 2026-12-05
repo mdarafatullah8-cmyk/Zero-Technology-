@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -28,6 +29,25 @@ import Analytics from "./pages/Analytics";
 import HomepageContent from "./pages/HomepageContent";
 import Promotions from "./pages/Promotions";
 import MediaManagement from "./pages/MediaManagement";
+import { trpc } from "./lib/trpc";
+
+
+function SeoRuntime() {
+  const { data: settings } = trpc.personal.settings.get.useQuery();
+  useEffect(() => {
+    if (!settings) return;
+    document.title = settings.seoTitle || `${settings.brandName} | Laptop Repair & Genuine Parts`;
+    const description = settings.seoDescription || settings.brandTagline;
+    let tag = document.querySelector('meta[name="description"]');
+    if (!tag) { tag = document.createElement("meta"); tag.setAttribute("name", "description"); document.head.appendChild(tag); }
+    tag.setAttribute("content", description);
+    let keywords = ""; try { keywords = settings.seoKeywords ? (JSON.parse(settings.seoKeywords) as string[]).join(", ") : ""; } catch {}
+    let keywordTag = document.querySelector('meta[name="keywords"]');
+    if (!keywordTag) { keywordTag = document.createElement("meta"); keywordTag.setAttribute("name", "keywords"); document.head.appendChild(keywordTag); }
+    keywordTag.setAttribute("content", keywords);
+  }, [settings]);
+  return null;
+}
 
 function Router() {
   return (
@@ -69,6 +89,7 @@ function App() {
         <ThemeProvider defaultTheme="light">
           <TooltipProvider>
             <Toaster />
+            <SeoRuntime />
             <Router />
           </TooltipProvider>
         </ThemeProvider>

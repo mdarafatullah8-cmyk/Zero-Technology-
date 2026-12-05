@@ -10,11 +10,24 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Activity, ArrowLeft, Bell, Boxes, Check, CheckCircle2, ChevronRight, ExternalLink, ImageIcon, ImagePlus, KeyRound, LayoutDashboard, Package, Pencil, Plus, ShieldCheck, ShoppingBag, Store, Tag, Trash2, Users, X } from "lucide-react";
+import { Activity, ArrowLeft, Bell, Boxes, Check, CheckCircle2, ChevronRight, ExternalLink, Globe2, ImageIcon, ImagePlus, KeyRound, LayoutDashboard, Package, Pencil, Plus, Search, ShieldCheck, ShoppingBag, Store, Tag, Trash2, Users, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const starterKeywordParts = {
+  services: ["laptop repair", "laptop service", "computer repair", "laptop maintenance", "laptop upgrade", "laptop troubleshooting", "genuine laptop parts", "laptop diagnostics", "screen replacement", "battery replacement"],
+  products: ["laptop charger", "laptop battery", "laptop screen", "laptop keyboard", "laptop hinge", "laptop ram", "ssd upgrade", "nvme ssd", "usb hub", "cooling fan"],
+  brands: ["Dell", "HP", "Lenovo", "ASUS", "Acer", "MSI", "Apple MacBook", "Microsoft Surface", "ThinkPad", "IdeaPad"],
+  locations: ["Bangladesh", "Feni", "Dhaka", "Chattogram", "Cumilla", "Noakhali", "Lakshmipur", "Sonagazi", "Daganbhuiyan", "online"],
+  intents: ["price", "shop", "near me", "best", "original", "genuine", "affordable", "same day", "online", "service center"],
+};
+function buildStarterKeywords() {
+  const values = new Set<string>();
+  for (const service of starterKeywordParts.services) for (const product of starterKeywordParts.products) for (const location of starterKeywordParts.locations) values.add(`${service} ${product} ${location}`);
+  for (const brand of starterKeywordParts.brands) for (const location of starterKeywordParts.locations) for (const intent of starterKeywordParts.intents) values.add(`${brand} laptop ${intent} ${location}`);
+  return Array.from(values).slice(0, 500);
+}
 
 type ProductGallerySource = { imageUrl: string | null; galleryJson: string | null; title: string; handle: string };
 function ProductGalleryPreview({ product }: { product: ProductGallerySource }) {
@@ -37,6 +50,9 @@ export default function Admin() {
   const [, navigate] = useLocation();
   const utils = trpc.useUtils();
   const { data: settings } = trpc.personal.settings.get.useQuery();
+  const [seoTitle, setSeoTitle] = useState("Zero Technology | Laptop Repair, Accessories & Genuine Parts");
+  const [seoDescription, setSeoDescription] = useState("Zero Technology provides laptop repair, genuine accessories, upgrades, batteries, chargers, storage, and certified service in Bangladesh.");
+  const [seoKeywords, setSeoKeywords] = useState<string[]>([]);
   const { data: masterOwner } = trpc.personal.settings.masterOwner.get.useQuery(undefined, { enabled: user?.role === "admin" });
   const { data: secondMasterOwner } = trpc.personal.settings.masterOwner.second.get.useQuery(undefined, { enabled: user?.role === "admin" });
   const { data: categories = [], isLoading: categoriesLoading } = trpc.personal.categories.list.useQuery();
@@ -73,6 +89,7 @@ export default function Admin() {
   const [secondOwnerCurrentPassword, setSecondOwnerCurrentPassword] = useState("");
   const [secondOwnerNewPassword, setSecondOwnerNewPassword] = useState("");
 
+  const updateSeo = trpc.personal.settings.seo.update.useMutation({ onSuccess: () => { utils.personal.settings.get.invalidate(); toast.success("SEO settings and keywords saved."); }, onError: error => toast.error(error.message) });
   const modeMutation = trpc.personal.settings.setMode.useMutation({ onSuccess: () => { utils.personal.settings.get.invalidate(); toast.success("Storefront mode updated."); }, onError: error => toast.error(error.message) });
   const createCategory = trpc.personal.categories.create.useMutation({ onSuccess: () => { utils.personal.categories.list.invalidate(); setCategoryName(""); setCategoryDescription(""); setCategoryParentId(""); setCategoryImageUrl(null); setCategoryImageKey(null); setShowCategoryEditor(false); toast.success("Category created."); }, onError: error => toast.error(error.message) });
   const updateCategory = trpc.personal.categories.update.useMutation({ onSuccess: () => { utils.personal.categories.list.invalidate(); setEditingCategoryId(null); setEditingCategorySlug(null); setCategoryImageUrl(null); setCategoryImageKey(null); setShowCategoryEditor(false); toast.success("Category updated."); }, onError: error => toast.error(error.message) });
@@ -89,6 +106,11 @@ export default function Admin() {
   const removeSisterBrandLogo = trpc.personal.settings.removeSisterBrandLogo.useMutation({ onSuccess: () => { utils.personal.settings.get.invalidate(); setSisterLogoDataUrl(null); toast.success("TheSweetLie footer logo removed."); }, onError: error => toast.error(error.message) });
   const uploadCategoryMedia = trpc.personal.media.upload.useMutation();
 
+  useEffect(() => {
+    if (settings?.seoTitle) setSeoTitle(settings.seoTitle);
+    if (settings?.seoDescription) setSeoDescription(settings.seoDescription);
+    if (settings?.seoKeywords) { try { const parsed = JSON.parse(settings.seoKeywords); if (Array.isArray(parsed)) setSeoKeywords(parsed.filter((item): item is string => typeof item === "string")); } catch { setSeoKeywords([]); } }
+  }, [settings?.seoTitle, settings?.seoDescription, settings?.seoKeywords]);
   useEffect(() => {
     if (settings?.brandName) setBrandName(settings.brandName);
     if (settings?.brandTagline) setBrandTagline(settings.brandTagline);
@@ -200,6 +222,7 @@ export default function Admin() {
     window.location.hash = target === "overview" ? "" : `tool=${target}`;
   };
   const toolCards = [
+    { title: "SEO & keywords", description: `${seoKeywords.length || 0} search keywords and Google metadata.`, target: "seo", icon: Search, tone: "bg-emerald-50 text-emerald-700" },
     { title: "Brand & logo", description: "Manage your public identity and uploaded logo.", target: "brand", icon: Tag, tone: "bg-fuchsia-50 text-fuchsia-700" },
     { title: "Master Owner", description: "Securely manage verified owner identity and credentials.", target: "master-owner", icon: ShieldCheck, tone: "bg-violet-50 text-violet-700" },
     { title: "Storefront source", description: "Choose Shopify or your personal catalog.", target: "storefront", icon: Store, tone: "bg-blue-50 text-blue-700" },
@@ -221,6 +244,9 @@ export default function Admin() {
         <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-700">Active workspace</p><h1 className="mt-1 text-2xl font-bold">{activeTool === "master-owner" ? "Master Owner" : activeTool.charAt(0).toUpperCase() + activeTool.slice(1)}</h1><p className="mt-1 text-sm text-muted-foreground">Only this tool is open. Return to the control center to choose another workspace.</p></div>
         <Button type="button" variant="outline" className="rounded-xl" onClick={() => selectTool("overview")}><ArrowLeft className="mr-2 h-4 w-4" />Back to overview</Button>
       </div>
+      {activeTool === "seo" && <>
+    <Card id="seo" className="scroll-mt-28 rounded-3xl border-emerald-200 bg-emerald-50/30 p-6"><div className="flex items-start gap-3"><Globe2 className="mt-1 h-6 w-6 text-emerald-700" /><div><h2 className="text-xl font-bold">SEO & Google search keywords</h2><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Control the title and description Google can use for the storefront, then maintain your own keyword library. Keywords are saved in the database and can be edited, removed, or expanded at any time.</p></div></div><div className="mt-6 grid gap-5 lg:grid-cols-2"><div className="space-y-4 rounded-2xl border bg-white p-5"><div><Label htmlFor="site-seo-title">Site SEO title</Label><Input id="site-seo-title" value={seoTitle} onChange={event => setSeoTitle(event.target.value)} maxLength={180} /><p className="mt-1 text-xs text-muted-foreground">Keep the most important search phrase near the beginning.</p></div><div><Label htmlFor="site-seo-description">Site SEO description</Label><Textarea id="site-seo-description" value={seoDescription} onChange={event => setSeoDescription(event.target.value)} maxLength={320} rows={5} /><p className="mt-1 text-xs text-muted-foreground">A useful 140–160 character summary is usually best for search snippets.</p></div><div className="flex flex-wrap gap-2"><Button type="button" onClick={() => updateSeo.mutate({ seoTitle: seoTitle.trim(), seoDescription: seoDescription.trim(), keywords: seoKeywords })} disabled={updateSeo.isPending || !seoTitle.trim() || !seoDescription.trim()}>{updateSeo.isPending ? "Saving…" : "Save SEO settings"}</Button><Button type="button" variant="outline" onClick={() => setSeoKeywords(buildStarterKeywords())}>Load 500 starter keywords</Button></div></div><div className="space-y-4 rounded-2xl border bg-white p-5"><div className="flex items-center justify-between gap-3"><div><Label htmlFor="site-seo-keywords">Search keyword library</Label><p className="mt-1 text-xs text-muted-foreground">One phrase per line. {seoKeywords.length} keywords currently loaded.</p></div><Button type="button" variant="outline" size="sm" onClick={() => setSeoKeywords(current => [...current, ""])}>Add keyword</Button></div><Textarea id="site-seo-keywords" value={seoKeywords.join("\n")} onChange={event => setSeoKeywords(event.target.value.split("\n").map(value => value.trim()).filter(Boolean).slice(0, 1000))} rows={18} placeholder="laptop repair Feni\nlaptop charger Bangladesh\nLenovo ThinkPad service" /><p className="text-xs text-muted-foreground">You can save up to 1,000 phrases. Do not add unrelated or repeated keywords; Google may ignore keyword stuffing.</p></div></div></Card>
+      </>}
       {activeTool === "storefront" && <>
     <Card id="storefront" className="scroll-mt-28 rounded-3xl p-6"><div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><div className="flex items-center gap-2"><Store className="h-5 w-5 text-primary" /><h2 className="text-xl font-bold">Storefront source</h2></div><p className="mt-2 text-sm text-muted-foreground">Choose which independent catalog the public shop reads. This does not delete or mutate the other source.</p></div><div className="flex flex-wrap gap-2"><Button type="button" variant={settings?.commerceMode === "shopify" ? "default" : "outline"} onClick={() => modeMutation.mutate({ commerceMode: "shopify" })}>Shopify catalog</Button><Button type="button" variant={settings?.commerceMode === "personal" ? "default" : "outline"} onClick={() => modeMutation.mutate({ commerceMode: "personal" })}>Personal catalog</Button></div></div></Card>
       </>}

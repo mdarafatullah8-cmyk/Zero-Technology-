@@ -79,6 +79,24 @@ export default function ProductDetail() {
     return rankRelatedProducts(catalogProducts, product);
   }, [catalogProducts, product]);
 
+  useEffect(() => {
+    if (!product) return;
+    const meta = product as Product & { seoTitle?: string | null; seoDescription?: string | null; seoKeywords?: string | null };
+    document.title = meta.seoTitle || `${product.title} | ${settings?.brandName ?? "Zero Technology"}`;
+    const description = meta.seoDescription || product.description;
+    let descriptionTag = document.querySelector('meta[name="description"]');
+    if (!descriptionTag) { descriptionTag = document.createElement("meta"); descriptionTag.setAttribute("name", "description"); document.head.appendChild(descriptionTag); }
+    descriptionTag.setAttribute("content", description.slice(0, 320));
+    let keywordsTag = document.querySelector('meta[name="keywords"]');
+    if (!keywordsTag) { keywordsTag = document.createElement("meta"); keywordsTag.setAttribute("name", "keywords"); document.head.appendChild(keywordsTag); }
+    keywordsTag.setAttribute("content", meta.seoKeywords || product.tags.join(", "));
+    const structuredData = { "@context": "https://schema.org", "@type": "Product", name: product.title, description, image: product.images.map(item => item.url), sku: "sku" in product ? product.sku : undefined, offers: { "@type": "Offer", price: product.priceRange.min.amount, priceCurrency: product.priceRange.min.currencyCode, availability: product.variants.some(item => item.availableForSale) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", url: window.location.href } };
+    let jsonLd = document.querySelector('script[data-seo="product-jsonld"]');
+    if (!jsonLd) { jsonLd = document.createElement("script"); jsonLd.setAttribute("type", "application/ld+json"); jsonLd.setAttribute("data-seo", "product-jsonld"); document.head.appendChild(jsonLd); }
+    jsonLd.textContent = JSON.stringify(structuredData);
+    return () => { jsonLd?.remove(); };
+  }, [product, settings?.brandName]);
+
   const recentlyViewedProducts = useMemo(() => {
     const byHandle = new Map(catalogProducts.map(item => [item.handle, item]));
     return recentViews.filter(item => item.handle !== product?.handle).map(item => byHandle.get(item.handle)).filter((item): item is Product => Boolean(item)).slice(0, 5);

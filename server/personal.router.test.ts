@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appRouter } from "./routers";
-import { ensureUniquePersonalCodes } from "./routers/personal";
+import { ensureUniquePersonalCodes, normalizeProduct } from "./routers/personal";
 import type { TrpcContext } from "./_core/context";
 
 function contextFor(role: "admin" | "user"): TrpcContext {
@@ -68,6 +68,26 @@ describe("personal catalog authorization", () => {
     const findBarcode = async (value: string) => value === "CROSS-FIELD" ? { id: 22 } : undefined;
     await expect(ensureUniquePersonalCodes({ sku: "CROSS-FIELD" }, findSku, findBarcode, 99)).rejects.toMatchObject({ code: "CONFLICT" });
     await expect(ensureUniquePersonalCodes({ barcode: "CROSS-FIELD" }, findSku, findBarcode, 99)).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("persists all product SEO fields during normalization", () => {
+    const normalized = normalizeProduct({
+      title: "SEO charger",
+      handle: "seo-charger",
+      priceCents: 2500,
+      currency: "BDT",
+      inventory: 3,
+      available: true,
+      seoTitle: "SEO charger | Zero Technology",
+      seoDescription: "A search-friendly charger description.",
+      seoKeywords: "laptop charger, USB-C charger, Bangladesh",
+    });
+
+    expect(normalized).toMatchObject({
+      seoTitle: "SEO charger | Zero Technology",
+      seoDescription: "A search-friendly charger description.",
+      seoKeywords: "laptop charger, USB-C charger, Bangladesh",
+    });
   });
 
   it("blocks regular users from creating personal products", async () => {
