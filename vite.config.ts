@@ -170,6 +170,9 @@ export default defineConfig({
   },
   server: {
     host: true,
+    // Hosted WebDev previews forward HTTP reliably but do not expose Vite's HMR WebSocket.
+    // The managed dev server restarts on source changes, so the browser HMR client is unnecessary.
+    hmr: false,
     allowedHosts: [
       ".manuspre.computer",
       ".manus.computer",
