@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -35,8 +35,8 @@ function ProductRail({ title, subtitle, products, onOpen }: { title: string; sub
 
 export default function ProductDetail() {
   const [, navigate] = useLocation();
-  const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const handle = params.get("handle") ?? "";
+  const search = useSearch();
+  const handle = useMemo(() => new URLSearchParams(search).get("handle") ?? "", [search]);
   const { data: settings } = trpc.personal.settings.get.useQuery();
   const mode = settings?.commerceMode ?? "shopify";
   const { data: shopifyProduct, isLoading: shopifyLoading } = trpc.commerce.products.byHandle.useQuery({ handle }, { enabled: Boolean(handle) && mode === "shopify" });
