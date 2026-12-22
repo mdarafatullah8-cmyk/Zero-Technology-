@@ -12,11 +12,12 @@ const fallbackCollections = [
   { title: "Displays & Batteries", subtext: "Dependable repair and replacement parts", icon: "🖥️", color: "from-cyan-500 to-blue-800" },
   { title: "Accessories & Peripherals", subtext: "Keyboards, mice, bags, and cooling pads", icon: "🖱️", color: "from-purple-500 to-fuchsia-800" },
   { title: "Repair Service Parts", subtext: "Genuine components with warranty support", icon: "🔧", color: "from-red-500 to-rose-800" },
+  { title: "Cables & Connectivity", subtext: "Essential cables, hubs, and adapters", icon: "🔗", color: "from-violet-500 to-purple-800" },
 ];
 
-const collectionIcons = ["💻", "🔌", "💾", "🖥️", "🖱️", "🔧"];
-const collectionColors = ["from-blue-600 to-indigo-800", "from-orange-500 to-amber-700", "from-emerald-500 to-green-800", "from-cyan-500 to-blue-800", "from-purple-500 to-fuchsia-800", "from-red-500 to-rose-800"];
-const mainCategoryOrder = ["Accessories & Peripherals", "Chargers & Power", "Displays & Batteries", "Laptops & Notebooks", "RAM & SSD Storage", "Repair Service Parts"];
+const collectionIcons = ["💻", "🔌", "💾", "🖥️", "🖱️", "🔧", "🔗"];
+const collectionColors = ["from-blue-600 to-indigo-800", "from-orange-500 to-amber-700", "from-emerald-500 to-green-800", "from-cyan-500 to-blue-800", "from-purple-500 to-fuchsia-800", "from-red-500 to-rose-800", "from-violet-500 to-purple-800"];
+const mainCategoryOrder = ["Accessories & Peripherals", "Chargers & Power", "Displays & Batteries", "Laptops & Notebooks", "RAM & SSD Storage", "Repair Service Parts", "Cables & Connectivity"];
 
 export default function ShopByCategory() {
   const [, navigate] = useLocation();
